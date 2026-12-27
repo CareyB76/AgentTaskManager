@@ -19,8 +19,12 @@ One `key: value` per line, ended by a blank line. Write lists inline, like `[a, 
 | `touches` | Other teams' paths this task may edit |
 | `context` | Smallest files, `file.md#heading` or `file#L10-L40` entries needed to start; required for `code` |
 | `interfaces` | Teams whose `interfaces.md` the work needs |
+{{#research_cycle}}
 | `verdict` | Research only: `take-now`, `next`, `park` or `reject` |
+{{/research_cycle}}
+{{#bench_tests}}
 | `result` | Bench only: `pass` or `fail` |
+{{/bench_tests}}
 | `done_at` | Set when done |
 
 ## Kinds
@@ -30,12 +34,18 @@ One `key: value` per line, ended by a blank line. Write lists inline, like `[a, 
 | `code`, `docs`, `design` | Software, documents, and design | Dev Cycle |
 | `spike` | A small, time-limited trial of something already chosen | Dev Cycle |
 | `hardware` | Physical work: buying, printing, wiring or assembling | A person |
-| `bench` | A physical or hands-on test, or a milestone gate | Test Cycle prepares it; a person runs it |
+{{#bench_tests}}
+| `bench` | A physical or hands-on test, or a milestone gate | An agent [prepares it](../skills/bench-test.md); a person runs it |
+{{/bench_tests}}
+{{#research_cycle}}
 | `research` | Whether an idea is worth doing at all | Research Cycle |
+{{/research_cycle}}
 
+{{#bench_tests}}
 A `bench` task is `done` only with `result: pass`. A failed one stays `blocked`, so nothing that
 depends on it becomes available.
 
+{{/bench_tests}}
 ## Status
 
 | Status | Meaning |

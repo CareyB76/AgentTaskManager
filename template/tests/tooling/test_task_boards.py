@@ -43,6 +43,9 @@ claimed_at:
 def make_repo(tmp_path, tasks):
     (tmp_path / "docs/teams").mkdir(parents=True)
     (tmp_path / "docs/teams/teams.yml").write_text(TEAMS_YML)
+    (tmp_path / "docs/skills").mkdir()
+    for skill in boards.taskfile.OPTIONAL_KINDS.values():
+        (tmp_path / "docs/skills" / skill).write_text("")
     (tmp_path / "docs/tasks").mkdir(parents=True)
     (tmp_path / "docs/tasks/README.md").write_text(f"# Tasks\n\n{boards.BEGIN}\n{boards.END}\n")
     for rel, fields in tasks.items():
@@ -305,3 +308,14 @@ def test_only_a_passed_bench_test_is_done(tmp_path, capsys, status, result, mess
     path.write_text(path.read_text().replace("kind: code", f"kind: bench\nresult: {result}"))
     assert boards.main(["--root", str(root), "--validate"]) == (1 if message else 0)
     assert (message or "") in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("kind", boards.taskfile.OPTIONAL_KINDS)
+def test_a_kind_needs_its_optional_part(tmp_path, capsys, kind):
+    root = make_repo(tmp_path, {"alpha/TASK-1001-a.md": {"n": 1001}})
+    path = root / "docs/tasks/alpha/TASK-1001-a.md"
+    path.write_text(path.read_text().replace("kind: code", f"kind: {kind}"))
+    assert boards.main(["--root", str(root), "--validate"]) == 0
+    (root / "docs/skills" / boards.taskfile.OPTIONAL_KINDS[kind]).unlink()
+    assert boards.main(["--root", str(root), "--validate"]) == 1
+    assert "needs an optional part" in capsys.readouterr().err

@@ -7,8 +7,8 @@ description: Use at the start of a work session to pick an eligible task, claim 
 
 1. **Orient.** Fetch `{{base_branch}}`. Read the open questions, the team's charter, status and board, and
    the open pull requests.
-2. **Pick** by the [rules](../tasks/README.md#picking-a-task). Leave `research`, `bench` and
-   `hardware` tasks to their own cycles and to {{owner}}. If nothing is eligible, say so and stop.
+2. **Pick** by the [rules](../tasks/README.md#picking-a-task). Take only the
+   [kinds](../tasks/README.md#kinds) marked Dev Cycle. If nothing is eligible, say so and stop.
 3. **Claim** by the [claim steps](../tasks/README.md#claim-before-work). For a `stalled` task, keep
    its branch and any open draft pull request, and merge `{{base_branch}}` into it.
 4. **Work** on the named branch, inside the team's paths and `touches:`. Add Notes as you go.

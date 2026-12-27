@@ -10,13 +10,18 @@ Cycles" repeats this for N different tasks. A team or filter narrows the choice.
 
 ## Guards for unattended runs
 
+{{#dispatcher}}
 - Read `dispatcher.json` and this worker's status file in the
   [state folder](automation-dispatcher.md#state).
   - `managed` mode: continue only if this worker's record is `running` and its dispatch and session
     ids match this session. Otherwise stop without changes.
   - `standalone` mode, or no readable state: if another agent session for this repository is
     active, or you can't tell, stop and say why.
-- Skip `research`, `bench` and `hardware` tasks.
+{{/dispatcher}}
+{{^dispatcher}}
+- If another agent session for this repository is active, or you can't tell, stop and say why.
+{{/dispatcher}}
+- Take only the [kinds](../tasks/README.md#kinds) marked Dev Cycle.
 
 ## Steps
 
@@ -26,7 +31,7 @@ Cycles" repeats this for N different tasks. A team or filter narrows the choice.
 3. Do the work with its tests and documentation. Follow [branch-and-commit](branch-and-commit.md).
 4. Set the task to `review`, regenerate the boards and run `python scripts/check.py`.
 5. Open the pull request from the template with the check result. Keep it a draft until you have
-   verified the work. Say what you tested, any limits and what still needs a bench test.
+   verified the work. Say what you tested, any limits and what a person still needs to test.
 6. Start the next cycle from `{{base_branch}}`, not from an unmerged branch.
 
 Never merge a work pull request or push to `{{base_branch}}`.

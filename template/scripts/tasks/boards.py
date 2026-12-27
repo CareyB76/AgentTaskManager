@@ -68,6 +68,12 @@ def header_problems(task: Task) -> list[str]:
     return problems
 
 
+def has_part(kind: str, root: Path) -> bool:
+    """Whether the project was set up with the optional part that handles this kind."""
+    skill = taskfile.OPTIONAL_KINDS.get(kind)
+    return skill is None or (root / "docs" / "skills" / skill).is_file()
+
+
 def is_research(task: Task) -> bool:
     return task.get("kind") == "research"
 
@@ -131,7 +137,10 @@ def validate(tasks: list[Task], teams: list[team_manifest.Team], root: Path) -> 
         if task.get("priority") not in taskfile.PRIORITIES:
             errors.append(f"{rel}: priority must be one of {', '.join(taskfile.PRIORITIES)}")
         if task.get("kind") not in taskfile.KINDS:
-            errors.append(f"{rel}: kind must be one of {', '.join(taskfile.KINDS)}")
+            kinds = [k for k in taskfile.KINDS if has_part(k, root)]
+            errors.append(f"{rel}: kind must be one of {', '.join(kinds)}")
+        elif not has_part(task.get("kind"), root):
+            errors.append(f"{rel}: kind {task.get('kind')} needs an optional part this project doesn't have")
         if (status == "done") != in_done:
             where = "outside" if status == "done" else "inside"
             errors.append(f"{rel}: status {status} {where} done/ (move the file)")
@@ -209,11 +218,13 @@ def render_done(team: team_manifest.Team, tasks: list[Task], base: Path) -> str:
 
 
 def render_index(teams: list[team_manifest.Team], by_team: dict[str, list[Task]], base: Path) -> str:
+    show_research = has_part("research", base.parents[1])
     lines = [
         BEGIN,
         "",
-        "| Team | Board | P0 | Open | Claimed or review | Stalled | Blocked | Deferred | Done | Research |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Team | Board | P0 | Open | Claimed or review | Stalled | Blocked | Deferred | Done |"
+        + (" Research |" if show_research else ""),
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |" + (" --- |" if show_research else ""),
     ]
     for team in teams:
         every = by_team.get(team.id, [])
@@ -228,7 +239,7 @@ def render_index(teams: list[team_manifest.Team], by_team: dict[str, list[Task]]
         lines.append(
             f"| {team.name} | [{team.id}/]({team.id}/README.md) | {p0} | {count('open')} "
             f"| {count('claimed', 'review')} | {count('stalled')} | {count('blocked')} | {count('deferred')} "
-            f"| {count('done')} | {len(research)} |"
+            f"| {count('done')} |" + (f" {len(research)} |" if show_research else "")
         )
     p0_tasks = sorted(
         (t for ts in by_team.values() for t in ts

@@ -34,7 +34,10 @@ def main() -> int:
         failed |= not ok
         rows.append(f"| {name} | {'pass' if ok else 'FAIL'} |")
     dirty = " with uncommitted changes" if git("status", "--porcelain") else ""
-    print(f"\nChecked `{git('rev-parse', 'HEAD')}`{dirty}\n\n| Check | Result |\n| --- | --- |")
+    # A new repository has no commit yet, which is fine: git prints nothing and fails.
+    commit = subprocess.run(["git", "rev-parse", "--verify", "--quiet", "HEAD"], cwd=ROOT, capture_output=True,
+                            text=True).stdout.strip()
+    print(f"\nChecked `{commit or 'no commit yet'}`{dirty}\n\n| Check | Result |\n| --- | --- |")
     print("\n".join(rows))
     return int(failed)
 

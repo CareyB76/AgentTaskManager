@@ -1,7 +1,7 @@
 # Bench tests
 
 Physical or hands-on tests that a person runs. An agent prepares the sheet and records the
-results; see [test-cycle](../../docs/skills/test-cycle.md#bench-test).
+results; see [bench-test](../../docs/skills/bench-test.md).
 
 Name each sheet `TASK-<id>-<short-name>.md` after its bench task. A repeat adds a dated
 results section and keeps the earlier ones.

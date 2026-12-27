@@ -34,11 +34,20 @@ Ask a few related questions at a time, each with a recommended answer from step 
    alone)? What may agents merge after checks pass: nothing, claims, or claims and new tasks? With
    "nothing", each Dev Cycle waits for a person to merge its claim.
 5. **Checks:** which commands must pass before review?
-6. **Conventions:** languages, units, naming and safety rules agents must follow, and
-   whether commits by agents are authored as a person, with an agent credit line, or as the agent.
-7. **Time zone**, and the hours without activity before a claim counts as stalled (default 24).
+6. **Optional parts:** which of these does the project need? Recommend from step 1, and say that any of
+   them can be added later.
 
-Ask about automations last, and recommend none until each cycle has run once by hand.
+   | Part | Default | Recommend when |
+   | --- | --- | --- |
+   | `test_cycle` | on | Agents should check each other's pull requests |
+   | `research_cycle` | on | New ideas should be judged before they become work |
+   | `bench_tests` | off | People test something physical or hands-on |
+   | `dispatcher` | off | Cycles should run on a schedule. Needs VS Code on Windows, and has not had a full run yet |
+7. **Conventions:** languages, units, naming and safety rules agents must follow, and
+   whether commits by agents are authored as a person, with an agent credit line, or as the agent.
+8. **Time zone**, and the hours without activity before a claim counts as stalled (default 24).
+
+Recommend no automations until each cycle has run once by hand.
 
 ## 3. Confirm
 
@@ -70,7 +79,20 @@ Every check must pass. "Every tracked file has an owner" fails if no team owns a
 ## 5. Hand over
 
 List the files created, skipped and merged. Suggest filing one task and running one Dev Cycle by hand.
-The dispatcher's setup steps are in the project's `docs/skills/automations.md`.
+If the project has the dispatcher, its setup steps are in the project's `docs/skills/automations.md`.
+
+## Add an optional part later
+
+Commit first, so the change is easy to review. Preview it, show it and wait for approval, then run it
+without `--dry-run`:
+
+```bash
+python <kit>/setup/new_project.py --add dispatcher --target <project> --dry-run
+```
+
+It creates the part's files and merges its lines into shared files such as `CLAUDE.md`, keeping the
+project's own edits. If the project changed the same lines, the script leaves that file alone, prints
+the change and exits with an error; make that change by hand. Then run `python scripts/check.py`.
 
 ## Upgrade a 1.0 project
 
