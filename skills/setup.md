@@ -1,0 +1,84 @@
+---
+name: setup
+description: Use to set up Agent Task Manager 2.0 in a new or existing project - ask the setup questions, create the files with the setup script and check them.
+---
+
+# Set up Agent Task Manager
+
+The kit is the folder above this file. Don't change it.
+
+## Never
+
+- Guess an answer. If nobody can answer, report what is missing and stop.
+- Overwrite a file. The script skips files that exist; merge those by hand after showing the
+  difference.
+- Write passwords or tokens anywhere.
+- Commit, push, merge or create an automation unless the person asks for that step.
+
+## 1. Look at the project
+
+Find the Git remote, base branch, folders, build and test commands, and any existing `CLAUDE.md`,
+`AGENTS.md`, `docs/tasks`, `docs/teams`, `scripts` or pull request template. If there is a design or
+concept document, read it and suggest teams from it.
+
+## 2. Ask
+
+Ask a few related questions at a time, each with a recommended answer from step 1.
+
+1. **Project:** name, one-line purpose, repository and base branch.
+2. **Teams:** which parts of the work need separate owners? Start with one to five. Each needs an id,
+   a name, a mission, its paths, other names for it and an id range such as 1000-1999. Give one team
+   the path `*` so every file has an owner.
+3. **People:** who answers open questions, and who approves and merges work?
+4. **Claims and merges:** claim by pull request, or by direct commit (fine for one person working
+   alone)? What may agents merge after checks pass: nothing, claims, or claims and new tasks? With
+   "nothing", each Dev Cycle waits for a person to merge its claim.
+5. **Checks:** which commands must pass before review?
+6. **Conventions:** languages, units, naming and safety rules agents must follow, and
+   whether commits by agents are authored as a person, with an agent credit line, or as the agent.
+7. **Time zone**, and the hours without activity before a claim counts as stalled (default 24).
+
+Ask about automations last, and recommend none until each cycle has run once by hand.
+
+## 3. Confirm
+
+Write the answers to a JSON file outside the project, in the shape of
+[answers.example.json](../setup/answers.example.json). Preview the result and show it:
+
+```bash
+python <kit>/setup/new_project.py --answers answers.json --target <project> --dry-run
+```
+
+Wait for approval.
+
+## 4. Create and check
+
+Run the same command without `--dry-run`. It creates missing files and folders and lists the ones it
+skipped. For each skipped file, show what the kit version would add and ask before merging it in.
+
+Then, in the project:
+
+```bash
+pip install -r requirements-dev.txt
+git add -A
+python scripts/check.py
+```
+
+Every check must pass. "Every tracked file has an owner" fails if no team owns a path; fix
+`docs/teams/teams.yml`.
+
+## 5. Hand over
+
+List the files created, skipped and merged. Suggest filing one task and running one Dev Cycle by hand.
+The dispatcher's setup steps are in the project's `docs/skills/automations.md`.
+
+## Upgrade a 1.0 project
+
+1. Run steps 1 to 4 with the teams and settings from the old `project.md`.
+2. `git mv` each task from the old `tasks/<team>/` folder to `docs/tasks/<team>/`, keeping `done/`.
+   Task ids must be inside the team's id range.
+3. Move open and archived questions to the new files, keeping their numbers.
+4. Run `python scripts/tasks/boards.py`, then `python scripts/check.py`. Fix what it reports; active
+   `code` tasks need a `context:` list.
+5. Remove the old kit folder once the person agrees, and point local agent instructions at
+   `CLAUDE.md`.

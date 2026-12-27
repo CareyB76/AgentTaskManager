@@ -1,0 +1,2 @@
+# LF everywhere, so a package built on Windows matches one built elsewhere.
+* text=auto eol=lf
