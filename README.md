@@ -16,16 +16,21 @@ Run the setup skill in <path to this kit>/skills/setup.md for <path to the new p
 It inspects the project, asks a few questions, shows the plan and then creates the files. It never
 overwrites a file, and it doesn't commit, push or turn on an automation.
 
-You need Git and Python 3.10 or later, with `pytest` and `pyyaml`. The dispatcher also needs VS Code
-with local agent automations, on Windows as written. It has not had a full run yet, so follow its
-[test steps](template/docs/skills/automations.md#set-up-the-dispatcher) before relying on it.
+You need Git and Python 3.10 or later, with `pytest` and `pyyaml`. **[INSTALL.md](INSTALL.md)** covers
+installing them, each setup question, setup without an agent, and common problems.
 
-To run setup without an agent, copy [the example answers](setup/answers.example.json), edit them and
-preview the result. Remove `--dry-run` to create the files:
+## Choose the parts you need
 
-```bash
-python setup/new_project.py --answers answers.json --target ../my-project --dry-run
-```
+Tasks, teams, open questions, the Dev Cycle and the checks are always included. Setup asks about the rest:
+
+| Part | Included by default | What it adds |
+| --- | --- | --- |
+| Test Cycle | Yes | Agents check pull requests that nobody has tested |
+| Research Cycle | Yes | Ideas are judged before they become build tasks |
+| Bench tests | No | Sheets and results for physical or hands-on tests that people run |
+| Dispatcher | No | Scheduled automations run one after another. Needs VS Code, on Windows as written, and has not had a full run yet |
+
+A part you skip is left out of the project. You can [add it later](INSTALL.md#add-a-part-later).
 
 ## What you can ask for afterwards
 
@@ -33,17 +38,18 @@ python setup/new_project.py --answers answers.json --target ../my-project --dry-
 | --- | --- |
 | "Create a task to ..." | One task, checked for duplicates and missing decisions |
 | "Run a Dev Cycle", "Run a `<team>` Dev Cycle" | One task taken to a pull request ready for review |
-| "Run a Test Cycle" | An untested pull request checked, or a bench test sheet prepared |
-| "Run a Research Cycle" | One idea judged: take now, next, park or reject |
-| "Start the `<project>` dispatcher" | Scheduled automations run one after another |
+| "Run a Test Cycle" (optional) | An untested pull request checked |
+| "Run a Research Cycle" (optional) | One idea judged: take now, next, park or reject |
+| "Prepare the bench test for TASK-n" (optional) | A test sheet for a person to follow |
+| "Start the `<project>` dispatcher" (optional) | Scheduled automations run one after another |
 
 ## How the work flows
 
-1. **File** a task with the team that owns the files. An idea of uncertain value goes through a
-   Research Cycle first.
+1. **File** a task with the team that owns the files. An idea of uncertain value can go through
+   a Research Cycle first.
 2. **Claim** it on the base branch, so two agents never start the same task.
 3. **Build** it in a Dev Cycle, which ends with a pull request ready for review.
-4. **Test** it: agents check the software, and people run any physical test.
+4. **Test** it, if you chose those parts: agents check the software, and people run any physical test.
 5. **Merge.** A person approves all work. You choose at setup whether agents may merge claims and new
    tasks.
 
@@ -60,18 +66,20 @@ docs/tasks/<team>/              tasks and generated boards; finished ones in don
 docs/teams/teams.yml            teams, owned paths and task id ranges
 docs/teams/<team>/              charter, status, questions and interfaces
 docs/skills/                    the workflows
-docs/research/                  evidence behind research verdicts
-tests/bench/                    sheets and results for physical or hands-on tests
+docs/research/                  evidence behind research verdicts (Research Cycle)
+tests/bench/                    test sheets and results (Bench tests)
 scripts/check.py                all checks in one command
 scripts/checks.json             your project's own build and test commands
+scripts/setup.json              your setup answers, used to add a part later
 scripts/tasks, teams, context   task checker, boards, team lookup, reading lists
 tests/tooling/                  tests for those scripts
 ```
 
 ## New in 2.0
 
-- **Test Cycle**, with a software check for agents and a bench test for people. A failed bench test
-  can't be marked done, so nothing behind it becomes available.
+- **Optional parts.** Setup asks which you want, and you can add one later.
+- **Test Cycle.** Agents check pull requests that nobody has tested.
+- **Bench tests** for people. A failed one can't be marked done, so nothing behind it becomes available.
 - **Research Cycle.** New ideas are judged before they become build tasks.
 - **Automation dispatcher** that runs scheduled workers in turn, with its own state folder and names
   per project.
@@ -94,8 +102,9 @@ To move a 1.0 project, see [upgrading](skills/setup.md#upgrade-a-10-project).
 
 | Path | Contents |
 | --- | --- |
+| [INSTALL.md](INSTALL.md) | Prerequisites, first setup, optional parts and common problems |
 | [skills/setup.md](skills/setup.md) | The setup interview |
-| [setup/new_project.py](setup/new_project.py) | Creates the files from the answers |
+| [setup/new_project.py](setup/new_project.py) | Creates the files from the answers, and adds optional parts |
 | [setup/answers.example.json](setup/answers.example.json) | Example answers |
 | `template/` | The files that get copied. `{{...}}` values are filled in by setup |
 | `VERSION` | The kit's version |

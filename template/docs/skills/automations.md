@@ -5,7 +5,7 @@ description: Use to create or change the scheduled agent automations; lists each
 
 # Automations
 
-**None are created yet.** First run one Dev, one Test and one Research Cycle by hand. An agent never
+**None are created yet.** First run each cycle once by hand. An agent never
 creates, enables or changes one unless {{owner}} asks.
 
 A worker runs a skill from this folder. Change what it does by editing the skill in a pull request,
@@ -18,8 +18,12 @@ not its saved prompt. Times are {{time_zone}}. "May merge" can't exceed
 | {{project}} PR Feedback | every 4 hours at :45 | [address-pr-feedback](address-pr-feedback.md) | `pr-feedback.json` | 1 h | main | nothing |
 | {{project}} PR Conflicts | every 2 hours at :15 | [resolve-pr-conflicts](resolve-pr-conflicts.md) | `pr-conflicts.json` | 1 h | main | nothing |
 | {{project}} Question Triage | daily 06:00 | [triage-open-questions](triage-open-questions.md) | `question-triage.json` | 1 h | main | nothing |
+{{#research_cycle}}
 | {{project}} Research Cycle | daily 03:00 | [research-cycle](research-cycle.md), one idea | `research-cycle.json` | 3 h | main | nothing |
+{{/research_cycle}}
+{{#test_cycle}}
 | {{project}} Test Cycle | every 2 hours, and after a Dev Cycle | [test-cycle](test-cycle.md), software checks only, up to four | `test-cycle.json` | 1 h | test | nothing |
+{{/test_cycle}}
 | {{project}} Merged-PR Review | daily 00:00 | [review-merged-prs](review-merged-prs.md), last 24 hours | none | none | **not dispatched** | nothing |
 | {{project}} Worktree Hygiene | every 6 hours at :20 | [worktree-hygiene](worktree-hygiene.md) | none | none | **not dispatched** | nothing |
 | {{project}} PR Summary | daily 07:00 | [pr-executive-summary](pr-executive-summary.md) | none | none | **not dispatched** | nothing |

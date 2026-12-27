@@ -28,12 +28,22 @@ Tasks are files in `docs/tasks/<team>/`; the format is in
 | --- | --- |
 | "Create a task" | [create-task](docs/skills/create-task.md) |
 | "Run a Dev Cycle", "Run N Dev Cycles", "Run a `<team>` Dev Cycle" | [dev-cycle](docs/skills/dev-cycle.md) |
-| "Run a Test Cycle", "Prepare the bench test for TASK-n" | [test-cycle](docs/skills/test-cycle.md) |
+{{#test_cycle}}
+| "Run a Test Cycle" | [test-cycle](docs/skills/test-cycle.md) |
+{{/test_cycle}}
+{{#bench_tests}}
+| "Prepare the bench test for TASK-n" | [bench-test](docs/skills/bench-test.md) |
+{{/bench_tests}}
+{{#research_cycle}}
 | "Run a Research Cycle" | [research-cycle](docs/skills/research-cycle.md) |
+{{/research_cycle}}
 | Picking up, claiming or closing a task | [pick-up-task](docs/skills/pick-up-task.md) |
 | Questions and decisions | [open-questions](docs/skills/open-questions.md), [triage](docs/skills/triage-open-questions.md) |
 | Branches, commits and pull requests | [branch-and-commit](docs/skills/branch-and-commit.md) |
+| Pull request upkeep | [feedback](docs/skills/address-pr-feedback.md), [conflicts](docs/skills/resolve-pr-conflicts.md), [merged reviews](docs/skills/review-merged-prs.md), [summary](docs/skills/pr-executive-summary.md), [worktrees](docs/skills/worktree-hygiene.md) |
+{{#dispatcher}}
 | "Start the {{project}} dispatcher" | [automation-dispatcher](docs/skills/automation-dispatcher.md) |
+{{/dispatcher}}
 
 - **Claim before work.** The claim is on `{{base_branch}}` before the work starts.
 - **Work pull requests wait for {{owner}}.** Never merge one. What else agents may merge is in

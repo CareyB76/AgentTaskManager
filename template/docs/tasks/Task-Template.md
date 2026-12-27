@@ -3,7 +3,7 @@ title: <imperative, specific title>
 team: <team id>
 status: open
 priority: <P0-P3>
-kind: <code | docs | design | spike | hardware | bench | research>
+kind: <code | docs | design | spike | hardware{{#bench_tests}} | bench{{/bench_tests}}{{#research_cycle}} | research{{/research_cycle}}>
 owner:
 branch:
 depends_on: []

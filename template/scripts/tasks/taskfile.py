@@ -14,6 +14,8 @@ from pathlib import Path
 STATUSES = ("open", "claimed", "review", "stalled", "blocked", "deferred", "done")
 PRIORITIES = ("P0", "P1", "P2", "P3")
 KINDS = ("code", "docs", "design", "spike", "hardware", "bench", "research")
+# Kinds that belong to an optional part, and the skill that part adds.
+OPTIONAL_KINDS = {"bench": "bench-test.md", "research": "research-cycle.md"}
 # How a research task ends. The last two drop the idea, so nothing may stay queued behind it.
 VERDICTS = ("take-now", "next", "park", "reject")
 DROPPED = ("park", "reject")

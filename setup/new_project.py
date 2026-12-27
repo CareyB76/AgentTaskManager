@@ -2,22 +2,39 @@
 
     python setup/new_project.py --answers answers.json --target ../my-project --dry-run
     python setup/new_project.py --answers answers.json --target ../my-project
+    python setup/new_project.py --add dispatcher --target ../my-project
 
-Existing files are never changed; they are listed as skipped.
+The first two set a project up. Existing files are never changed; they are listed as skipped.
+
+--add gives a project an optional part it was set up without. It creates the part's files and merges
+its lines into the shared ones, keeping the project's own edits. A file it can't merge is left alone
+and the change is printed.
 """
 
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "template"
 TEXT = ("project", "purpose", "repository", "base_branch", "owner", "approver",
         "claim_mode", "agents_may_merge", "time_zone")
+SAVED = "scripts/setup.json"
+# Optional parts: the name people see, whether setup includes it by default, and the files only it needs.
+# Shared template files mark its lines with {{#part}}...{{/part}}, or {{^part}}...{{/part}} for without.
+PARTS = {
+    "test_cycle": ("Test Cycle", True, ("docs/skills/test-cycle.md",)),
+    "research_cycle": ("Research Cycle", True, ("docs/skills/research-cycle.md", "docs/research/README.md")),
+    "bench_tests": ("Bench tests", False, ("docs/skills/bench-test.md", "tests/bench/README.md")),
+    "dispatcher": ("Dispatcher", False, ("docs/skills/automation-dispatcher.md", "docs/skills/automations.md")),
+}
+PART_OF = {path: part for part, (_, _, paths) in PARTS.items() for path in paths}
 TEAM_ID = re.compile(r"[a-z][a-z0-9-]*")
 
 
@@ -28,6 +45,11 @@ def problems(answers: dict) -> list[str]:
     for check in answers.get("checks", []):
         if not (check.get("name") and check.get("command")):
             found.append("checks: each one needs a name and a command")
+    chosen = answers.get("parts", {})
+    if not isinstance(chosen, dict) or not all(isinstance(on, bool) for on in chosen.values()):
+        found.append("parts: each one must be true or false")
+    elif set(chosen) - set(PARTS):
+        found.append(f"parts: must be among {', '.join(PARTS)}")
     teams = answers.get("teams") or []
     if not teams:
         found.append("teams: needs at least one team")
@@ -59,6 +81,19 @@ def problems(answers: dict) -> list[str]:
     if teams and not any("*" in t.get("paths", []) for t in teams):
         found.append('teams: give one team the path "*" so every file has an owner')
     return found
+
+
+def parts(answers: dict) -> dict[str, bool]:
+    return {part: answers.get("parts", {}).get(part, default) for part, (_, default, _) in PARTS.items()}
+
+
+def choose(text: str, chosen: dict[str, bool]) -> str:
+    """Keep or drop the text marked for each optional part. A marker alone on a line takes the line with it."""
+    for part, on in chosen.items():
+        for mark, keep in (("#", on), ("^", not on)):
+            text = re.sub(rf"(?ms)^\{{\{{\{mark}{part}\}}\}}\n(.*?)^\{{\{{/{part}\}}\}}\n", r"\1" if keep else "", text)
+            text = re.sub(rf"\{{\{{\{mark}{part}\}}\}}(.*?)\{{\{{/{part}\}}\}}", r"\1" if keep else "", text)
+    return text
 
 
 def bullets(items: list[str], empty: str) -> str:
@@ -177,14 +212,20 @@ def planned(answers: dict) -> dict[str, str]:
     values["slug"] = re.sub(r"[^a-z0-9]+", "-", values["project"].lower()).strip("-") or "project"
     repository = values["repository"]
     values["repository_url"] = repository if "://" in repository else f"https://github.com/{repository}"
+    chosen = parts(answers)
+    values["parts"] = ", ".join(PARTS[part][0] for part, on in chosen.items() if on) or "None"
     values["conventions"] = bullets(answers.get("conventions", []), "- None recorded yet.")
     files = {}
     for path in sorted(TEMPLATE.rglob("*")):
         if path.is_file() and "__pycache__" not in path.parts:
-            text = path.read_text(encoding="utf-8")
+            name = path.relative_to(TEMPLATE).as_posix()
+            if not chosen.get(PART_OF.get(name), True):
+                continue
+            text = choose(path.read_text(encoding="utf-8"), chosen)
             text = re.sub(r"\{\{(\w+)\}\}", lambda m: values.get(m.group(1), m.group(0)), text)
-            files[path.relative_to(TEMPLATE).as_posix()] = text
+            files[name] = text
     files["scripts/checks.json"] = json.dumps(answers.get("checks", []), indent=2, ensure_ascii=False) + "\n"
+    files[SAVED] = json.dumps({**answers, "parts": chosen}, indent=2, ensure_ascii=False) + "\n"
     files["docs/teams/teams.yml"] = manifest(answers["teams"])
     files["docs/teams/README.md"] = teams_page(answers["teams"])
     for team in answers["teams"]:
@@ -195,40 +236,117 @@ def planned(answers: dict) -> dict[str, str]:
     return files
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--answers", type=Path, required=True, help="JSON file; see answers.example.json")
-    parser.add_argument("--target", type=Path, required=True, help="the project's root folder, a Git repository")
-    parser.add_argument("--dry-run", action="store_true", help="list the files and write nothing")
-    args = parser.parse_args(argv)
-    answers = json.loads(args.answers.read_text(encoding="utf-8"))
-    errors = problems(answers)
-    if not (args.target / ".git").exists():
-        errors.append(f"{args.target}: not the root of a Git repository; run git init first")
-    if errors:
-        print("\n".join(errors), file=sys.stderr)
-        return 1
+def write(path: Path, text: str, newline: str = "\n") -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline=newline) as f:
+        f.write(text)
+
+
+def update_boards(target: Path) -> int:
+    return subprocess.run([sys.executable, "scripts/tasks/boards.py"], cwd=target).returncode
+
+
+def report(verb: str, names: list[str], dry_run: bool) -> None:
+    if names:
+        print(f"{'Would ' + verb.lower() if dry_run else verb + 'd'} {len(names)} files:")
+        print("\n".join(f"  {name}" for name in names))
+
+
+def create(answers: dict, target: Path, dry_run: bool) -> int:
     created, skipped = [], []
     for name, text in planned(answers).items():
-        path = args.target / name
+        path = target / name
         if name.endswith("/.gitkeep") and path.parent.is_dir() and any(path.parent.iterdir()):
             continue
         if path.exists():
             skipped.append(name)
             continue
         created.append(name)
-        if not args.dry_run:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with open(path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(text)
-    print(f"{'Would create' if args.dry_run else 'Created'} {len(created)} files:")
-    print("\n".join(f"  {name}" for name in created))
+        if not dry_run:
+            write(path, text)
+    report("Create", created, dry_run)
     if skipped:
         print(f"Skipped {len(skipped)} files that already exist:")
         print("\n".join(f"  {name}" for name in skipped))
-    if not args.dry_run and "docs/tasks/README.md" in created:
-        return subprocess.run([sys.executable, "scripts/tasks/boards.py"], cwd=args.target).returncode
+    if not dry_run and "docs/tasks/README.md" in created:
+        return update_boards(target)
     return 0
+
+
+def merge(current: str, before: str, after: str) -> str | None:
+    """The change from before to after, applied to current. None if it conflicts with the project's edits."""
+    with tempfile.TemporaryDirectory() as folder:
+        paths = [Path(folder) / name for name in ("current", "before", "after")]
+        for path, text in zip(paths, (current, before, after)):
+            write(path, text)
+        result = subprocess.run(["git", "merge-file", "-p", *map(str, paths)], capture_output=True)
+    return result.stdout.decode("utf-8") if result.returncode == 0 else None
+
+
+def add_parts(answers: dict, names: list[str], target: Path, dry_run: bool) -> int:
+    before = planned(answers)
+    after = planned({**answers, "parts": {**parts(answers), **dict.fromkeys(names, True)}})
+    created, changed, by_hand = {}, {}, {}
+    for name, text in after.items():
+        if text == before.get(name):
+            continue
+        path = target / name
+        if not path.exists() and name not in before:
+            created[name] = text
+            continue
+        current = path.read_text(encoding="utf-8") if path.exists() else None
+        if current == text:
+            continue
+        # A file the project removed, or made itself under a new part's name, is a person's call.
+        merged = merge(current, before[name], text) if current is not None and name in before else None
+        if merged is None:
+            by_hand[name] = "".join(difflib.unified_diff(
+                before.get(name, "").splitlines(True), text.splitlines(True), f"a/{name}", f"b/{name}"))
+        else:
+            changed[name] = merged
+    if not dry_run:
+        for name, text in created.items():
+            write(target / name, text)
+        for name, text in changed.items():
+            write(target / name, text, "\r\n" if b"\r\n" in (target / name).read_bytes() else "\n")
+    report("Create", list(created), dry_run)
+    report("Update", list(changed), dry_run)
+    if by_hand:
+        print(f"{len(by_hand)} files need this change made by hand:\n")
+        print("\n".join(by_hand.values()))
+    boards = 0 if dry_run else update_boards(target)
+    return 1 if by_hand else boards
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--answers", type=Path, help="JSON file; see answers.example.json")
+    source.add_argument("--add", choices=PARTS, action="append", metavar="PART",
+                        help=f"add an optional part to a project already set up: {', '.join(PARTS)}")
+    parser.add_argument("--target", type=Path, required=True, help="the project's root folder, a Git repository")
+    parser.add_argument("--dry-run", action="store_true", help="list the files and write nothing")
+    args = parser.parse_args(argv)
+    if not (args.target / ".git").exists():
+        print(f"{args.target}: not the root of a Git repository; run git init first", file=sys.stderr)
+        return 1
+    saved = args.target / SAVED
+    if args.add and not saved.is_file():
+        print(f"{saved}: not found, so this project wasn't set up by this version of the kit", file=sys.stderr)
+        return 1
+    answers = json.loads((saved if args.add else args.answers).read_text(encoding="utf-8"))
+    errors = problems(answers)
+    if not errors and args.add:
+        errors = [f"{part}: this project already has it" for part in args.add if parts(answers)[part]]
+    elif not errors and saved.is_file():
+        if parts(json.loads(saved.read_text(encoding="utf-8"))) != parts(answers):
+            errors = ["parts: this project is already set up with other parts; use --add to add one"]
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    if args.add:
+        return add_parts(answers, args.add, args.target, args.dry_run)
+    return create(answers, args.target, args.dry_run)
 
 
 if __name__ == "__main__":

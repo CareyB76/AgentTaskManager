@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # What goes in the package. Everything else in the repository is for developing the kit.
-CONTENTS = ("README.md", "VERSION", "setup", "skills", "template")
+CONTENTS = ("README.md", "INSTALL.md", "VERSION", "setup", "skills", "template")
 
 
 def git(*args: str) -> str:

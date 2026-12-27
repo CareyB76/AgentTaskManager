@@ -13,6 +13,12 @@
     "Python 3.10+ for the dashboard, C++ for the firmware.",
     "SI units, with the unit in the name."
   ],
+  "parts": {
+    "test_cycle": true,
+    "research_cycle": true,
+    "bench_tests": false,
+    "dispatcher": false
+  },
   "checks": [
     {"name": "Dashboard tests", "command": "python -m pytest -q tests/dashboard"}
   ],

@@ -4,7 +4,7 @@
 
 ## Tests
 
-Paste the result of `python scripts/check.py`, and link any bench test sheet.
+Paste the result of `python scripts/check.py`{{#bench_tests}}, and link any bench test sheet{{/bench_tests}}.
 
 ## Shared interfaces
 

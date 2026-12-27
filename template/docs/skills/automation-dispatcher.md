@@ -28,7 +28,7 @@ project's folder: `automation-status\` for managed mode and `dispatcher-smoke-te
 Each holds `dispatcher.json`, one status file per worker and `dispatcher.lock`.
 
 `dispatcher.json` records the mode (`managed`, `test` or `standalone`), the controller's session, the
-next due time per worker, the active dispatch, the test lane and any paused workers. A worker file
+next due time per worker, the active dispatch{{#test_cycle}}, the test lane{{/test_cycle}} and any paused workers. A worker file
 holds one dispatch:
 
 ```json
@@ -64,8 +64,10 @@ Write each update to a unique `.tmp` file beside the target, then replace the ta
 
 1. Work out which workers are due, in the project time zone, from the saved due times. Skip rows
    marked **not dispatched**.
-2. Choose one: the Dev Cycle first, then the others in registry order. A due Research Cycle that has
-   waited 6 hours goes next, once.
+2. Choose one: the Dev Cycle first, then the others in registry order.
+{{#research_cycle}}
+   A due Research Cycle that has waited 6 hours goes next, once.
+{{/research_cycle}}
 3. Write a fresh `dispatchId` with `status: requested`, launch the automation once, and save the
    session it returns as `expectedSessionResource`. If the launch result is unclear, don't retry;
    reconcile.
@@ -76,10 +78,11 @@ Write each update to a unique `.tmp` file beside the target, then replace the ta
 
 Main-queue workers run one at a time.
 
+{{#test_cycle}}
 **Test lane.** The Test Cycle runs in its own lane beside the main queue, one at a time, because it
-only writes comments and a temporary worktree. Bench sheets are prepared by hand, not in this lane. It
-is due on its schedule and when a Dev Cycle finishes.
+only writes comments and a temporary worktree. It is due on its schedule and when a Dev Cycle finishes.
 
+{{/test_cycle}}
 ## When a worker doesn't finish
 
 | Situation | Do |

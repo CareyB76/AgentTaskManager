@@ -17,10 +17,12 @@ Creating a task doesn't claim it or approve the work.
 - Search tasks, `done/` folders and pull requests for the same work. If a task covers it, report
   that task instead.
 
+{{#research_cycle}}
 **A new idea starts as one `kind: research` task**, with no build tasks. File build tasks directly
 only for a bug, a safety problem, work the current milestone needs, a follow-up to approved work,
 or something {{owner}} says to build now.
 
+{{/research_cycle}}
 ## 2. Resolve what is missing
 
 If the requirements, limits or a needed decision are unclear, stop. Record the gap with
@@ -31,9 +33,9 @@ or file a placeholder. In an unattended run, report the questions and stop.
 
 - Take the next free id in the team's block; check open pull requests too.
 - Choose the [kind](../tasks/README.md#kinds) and explain the priority. Not everything is `P0`.
-- Physical work and measurement are their own tasks: `hardware` to build, `bench` to test.
+- Physical work is its own task: `hardware` to build{{#bench_tests}}, `bench` to test{{/bench_tests}}.
 - List only real prerequisites in `depends_on`. Work that must wait for a milestone or safety gate
-  depends on that gate's `bench` task. If it isn't filed, file it first.
+  depends on that gate's {{#bench_tests}}`bench` {{/bench_tests}}task. If it isn't filed, file it first.
 - Split work that belongs to another team into a task for that team.
 
 ## 4. Write and publish
