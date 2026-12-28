@@ -80,7 +80,8 @@ depends on it becomes available.
 The boards are built from the headers: the table below, and each team's `README.md` and
 `done/README.md`. **Never commit a board with your work**, so parallel branches can't conflict on them;
 `scripts/check.py` fails if you do. After work merges, [Update the task
-boards](../skills/update-task-boards.md) marks its tasks done and rebuilds the boards, in one pull request.
+boards](../skills/update-task-boards.md) marks its tasks done and rebuilds the boards. It uses
+one pull request, or commits the boards directly if [project settings](../project.md) allow it.
 
 The committed boards can be behind, and the headers are always right. For the current board, run
 `python scripts/tasks/boards.py --show <team>`, or leave out the team for the overview.

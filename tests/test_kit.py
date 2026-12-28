@@ -153,6 +153,16 @@ def test_wrong_part_requests_are_refused(repo):
     assert "use --add" in setup_project(repo, parts=only(*PARTS)).stderr
 
 
+def test_board_updates_use_a_pull_request_unless_the_answers_say_otherwise(repo, tmp_path):
+    def setting(answers):
+        return re.search(r"\| Board updates \| (.*) \|", new_project.planned(answers)["docs/project.md"])[1]
+
+    old = {key: value for key, value in ANSWERS.items() if key != "board_updates"}  # answers saved by 2.0
+    assert not new_project.problems(old) and setting(old) == "Pull request"
+    assert setting({**ANSWERS, "board_updates": "Direct commit"}) == "Direct commit"
+    assert any("board_updates" in p for p in new_project.problems({**ANSWERS, "board_updates": "direct"}))
+
+
 def test_every_placeholder_is_filled_in(repo):
     assert setup_project(repo).returncode == 0
     left = {(path, name) for path, text in files(repo).items() for name in re.findall(r"\{\{(\w+)\}\}", text)}

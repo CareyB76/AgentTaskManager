@@ -38,7 +38,7 @@ A part you skip is left out of the project. You can [add it later](INSTALL.md#ad
 | --- | --- |
 | "Create a task to ..." | One task, checked for duplicates and missing decisions |
 | "Run a Dev Cycle", "Run a `<team>` Dev Cycle" | One task taken to a pull request ready for review |
-| "Update the task boards" | Merged tasks marked done and the boards rebuilt, in one pull request |
+| "Update the task boards" | Merged tasks marked done and the boards rebuilt |
 | "Run a Test Cycle" (optional) | An untested pull request checked |
 | "Run a Research Cycle" (optional) | One idea judged: take now, next, park or reject |
 | "Prepare the bench test for TASK-n" (optional) | A test sheet for a person to follow |
@@ -53,11 +53,29 @@ A part you skip is left out of the project. You can [add it later](INSTALL.md#ad
 4. **Test** it, if you chose those parts: agents check the software, and people run any physical test.
 5. **Merge.** A person approves all work. You choose at setup whether agents may merge claims and new
    tasks.
-6. **Update the boards.** One pull request marks the merged tasks done and rebuilds the boards. Ask for
+6. **Update the boards.** A separate step marks the merged tasks done and rebuilds the boards. Ask for
    it, or schedule it.
 
 Questions only a person can answer go in the open questions files and hold back the tasks that need
 them.
+
+## How the task boards are updated
+
+The boards are the `README.md` files under `docs/tasks`, built from the task files. Claims and Dev Cycles
+never change them, so tasks finished in parallel don't conflict there. After you merge some work, say
+"Update the task boards", or [schedule it](template/docs/skills/update-task-boards.md#run-it-on-a-schedule).
+It isn't part of the Dev Cycle, because a cycle ends before its work merges.
+
+"Board updates" in your project's `docs/project.md` decides how the update reaches the base branch:
+
+| Setting | What happens |
+| --- | --- |
+| `Pull request` (default) | One pull request marks the merged tasks done and updates the boards |
+| `Direct commit` | The boards are committed straight to the base branch. Marking tasks done still takes a pull request, and the boards show it the next time the update runs |
+
+Setup asks which you want. To change it later, edit that line in `docs/project.md`, and `board_updates` in
+`scripts/setup.json` to match, and merge the change. If the base branch refuses a direct commit, the update
+uses a pull request instead.
 
 ## What setup creates
 
@@ -82,8 +100,10 @@ tests/tooling/                  tests for those scripts
 
 - **No more merge conflicts on the task boards.** Claims and work change only task files, and the check
   fails if they change a board.
-- **"Update the task boards"** marks tasks done once their work has merged and rebuilds the boards, in one
-  pull request. Ask for it, or schedule it.
+- **"Update the task boards"** marks tasks done once their work has merged and rebuilds the boards. Ask
+  for it, or schedule it.
+- **Board updates by pull request or direct commit.** Pull request is the default. A project can let the boards,
+  and nothing else, be committed straight to the base branch.
 - **`boards.py --show <team>`** prints the current board without changing a file.
 
 To update a 2.0 project, see [upgrading](skills/setup.md#upgrade-a-20-project).

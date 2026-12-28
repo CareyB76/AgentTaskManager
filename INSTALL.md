@@ -94,6 +94,7 @@ overwrites a file, and it doesn't commit or push.
 | Teams | Who owns which folders. Each team has its own tasks and a range of task ids | One team with the path `*`, ids 1000 to 1999 |
 | Who decides, who approves | Who answers open questions and merges work | You, for both |
 | How a task is claimed | A pull request that only claims the task, or a direct commit | Pull request. Direct commit is fine if you work alone |
+| How board updates are made | Whether the generated task boards are updated by `Pull request` or by `Direct commit` to the base branch | Pull request. You can [change it later](README.md#how-the-task-boards-are-updated) |
 | What agents may merge | Nothing, claims, or claims and new tasks. Finished work always waits for a person | Claims. With "nothing", each Dev Cycle waits for you to merge its claim |
 | Checks | Your own build and test commands, run before every review | None. Add them later in `scripts/checks.json` |
 | Optional parts | [Test Cycle](#test-cycle), [Research Cycle](#research-cycle), [Bench tests](#bench-tests), [Dispatcher](#dispatcher) | Keep the defaults: the first two |
@@ -130,8 +131,7 @@ Ask your agent, in your project:
 2. Merge that pull request.
 3. "Run a Dev Cycle." The agent claims the task, does it and opens a pull request for your review. If
    agents may not merge claims, it stops after the claim. Merge the claim, then ask again.
-4. Merge the work, then "Update the task boards." The agent marks the task done and updates the boards in
-   one pull request. You can [schedule this](template/docs/skills/update-task-boards.md#run-it-on-a-schedule).
+4. Merge the work, then "Update the task boards." The agent marks the task done and updates the boards. You can [schedule this](template/docs/skills/update-task-boards.md#run-it-on-a-schedule).
 
 [The README](README.md#what-you-can-ask-for-afterwards) lists what else you can ask for.
 

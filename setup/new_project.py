@@ -26,6 +26,8 @@ TEMPLATE = Path(__file__).resolve().parents[1] / "template"
 TEXT = ("project", "purpose", "repository", "base_branch", "owner", "approver",
         "claim_mode", "agents_may_merge", "time_zone")
 SAVED = "scripts/setup.json"
+# How the boards reach the base branch. The first is used when the answers don't say.
+BOARD_UPDATES = ("Pull request", "Direct commit")
 # Optional parts: the name people see, whether setup includes it by default, and the files only it needs.
 # Shared template files mark its lines with {{#part}}...{{/part}}, or {{^part}}...{{/part}} for without.
 PARTS = {
@@ -45,6 +47,8 @@ def problems(answers: dict) -> list[str]:
     for check in answers.get("checks", []):
         if not (check.get("name") and check.get("command")):
             found.append("checks: each one needs a name and a command")
+    if answers.get("board_updates", BOARD_UPDATES[0]) not in BOARD_UPDATES:
+        found.append(f"board_updates: must be {' or '.join(map(repr, BOARD_UPDATES))}")
     chosen = answers.get("parts", {})
     if not isinstance(chosen, dict) or not all(isinstance(on, bool) for on in chosen.values()):
         found.append("parts: each one must be true or false")
@@ -210,6 +214,7 @@ def planned(answers: dict) -> dict[str, str]:
     values["purpose"] = values["purpose"].rstrip(".")
     values["stalled_hours"] = str(answers.get("stalled_hours", 24))
     values["slug"] = re.sub(r"[^a-z0-9]+", "-", values["project"].lower()).strip("-") or "project"
+    values["board_updates"] = answers.get("board_updates", BOARD_UPDATES[0])
     repository = values["repository"]
     values["repository_url"] = repository if "://" in repository else f"https://github.com/{repository}"
     chosen = parts(answers)

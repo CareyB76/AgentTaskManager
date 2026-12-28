@@ -6,7 +6,7 @@
     python scripts/tasks/boards.py --check                  # like --validate, and fail on a stale board
     python scripts/tasks/boards.py                          # rewrite the boards
 
-Only a board update (docs/skills/update-task-boards.md) commits boards, so parallel branches can't
+Only a board update (docs/skills/update-task-boards.md, publish_boards.py) commits boards, so parallel branches can't
 conflict on them.
 
 Writes docs/tasks/<team>/README.md (active and deferred tasks), docs/tasks/<team>/done/README.md

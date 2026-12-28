@@ -14,7 +14,7 @@ description: Use at the start of a work session to pick an eligible task, claim 
 4. **Work** on the named branch, inside the team's paths and `touches:`. Add Notes as you go.
 5. **Hand over:** set `status: review` in the work pull request and wait for {{owner}}.
 6. **Close out** after the merge with [update-task-boards](update-task-boards.md). It marks every merged task
-   done and rebuilds the boards in one pull request. Update the team's `status.md` if its focus changed.
+   done and rebuilds the boards. Update the team's `status.md` if its focus changed.
 
 Can't finish? Set `blocked` with the reason, or back to `open` with the claim fields cleared. Keep
 the Notes.

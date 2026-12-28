@@ -61,8 +61,8 @@ Tasks are files in `docs/tasks/<team>/`; the format is in
 
 ## Git
 
-- Every change goes through a pull request, except claims if [settings](docs/project.md) allow a
-  direct commit. `{{base_branch}}` must always work. Never force-push `{{base_branch}}`.
+- Every change goes through a pull request, except claims and board updates if
+  [settings](docs/project.md) allow a direct commit. `{{base_branch}}` must always work. Never force-push `{{base_branch}}`.
 - Run `python scripts/check.py` before each pull request and paste the result into it.
 - Never commit the generated [task boards](docs/tasks/README.md#boards) with your work.
 - Commit messages: imperative, first line under 72 characters. Agents add their
