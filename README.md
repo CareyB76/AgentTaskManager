@@ -105,6 +105,8 @@ tests/tooling/                  tests for those scripts
 - **Board updates by pull request or direct commit.** Pull request is the default. A project can let the boards,
   and nothing else, be committed straight to the base branch.
 - **`boards.py --show <team>`** prints the current board without changing a file.
+- **Dispatcher pauses survive a restart.** It saves why each worker was paused, logs each automatic
+  recovery, and lifts an environment pause only after a later run by another worker works.
 
 To update a 2.0 project, see [upgrading](skills/setup.md#upgrade-a-20-project).
 

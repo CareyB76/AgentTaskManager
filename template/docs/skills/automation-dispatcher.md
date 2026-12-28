@@ -28,7 +28,8 @@ project's folder: `automation-status\` for managed mode and `dispatcher-smoke-te
 Each holds `dispatcher.json`, one status file per worker and `dispatcher.lock`.
 
 `dispatcher.json` records the mode (`managed`, `test` or `standalone`), the controller's session, the
-next due time per worker, the active dispatch{{#test_cycle}}, the test lane{{/test_cycle}} and any paused workers. A worker file
+next due time per worker, the active dispatch{{#test_cycle}}, the test lane{{/test_cycle}}, and the
+`pausedWorkers` and `autoRecovered` lists ([pauses](#pauses-and-automatic-recovery)). A worker file
 holds one dispatch:
 
 ```json
@@ -62,8 +63,8 @@ Write each update to a unique `.tmp` file beside the target, then replace the ta
 
 ## The loop
 
-1. Work out which workers are due, in the project time zone, from the saved due times. Skip rows
-   marked **not dispatched**.
+1. Recheck every [pause](#pauses-and-automatic-recovery). Then work out which workers are due, in the
+   project time zone, from the saved due times. Skip paused workers and rows marked **not dispatched**.
 2. Choose one: the Dev Cycle first, then the others in registry order.
 {{#research_cycle}}
    A due Research Cycle that has waited 6 hours goes next, once.
@@ -90,11 +91,32 @@ only writes comments and a temporary worktree. It is due on its schedule and whe
 | Session idle or in error, no final status | Mark the dispatch `abandoned`, report it, continue. Never reuse its id |
 | Still active, or needs input, past its time limit | Mark it `timed-out`, report it, and hold its lane until the session is idle |
 | Session can't be verified | Hold everything for {{owner}} |
-| Two failed or abandoned runs in a row | Pause that worker and tell {{owner}} the cause |
+| Two failed or abandoned runs in a row | [Pause](#pauses-and-automatic-recovery) that worker and tell {{owner}} the cause |
 
-Lift a pause caused by failing checks once each listed pull request is merged, closed or passing. Lift
-one caused by the environment once another worker succeeds. Any other pause, a second one within 24
-hours, or one {{owner}} set waits for {{owner}}.
+## Pauses and automatic recovery
+
+Save each pause in `pausedWorkers` in `dispatcher.json`, so a restarted controller can still decide
+when to lift it:
+
+- `worker`, and `since`, the time the pause began;
+- `cause`: `ci` (a pull request's checks failed), `environment` (a session or handoff fault) or a
+  short description of anything else;
+- `dispatchIds` of the two runs, and `prs`, the pull requests whose checks failed.
+
+| Cause | Lift the pause when |
+| --- | --- |
+| `ci` | Every listed pull request is merged, closed, or has all its checks finished and passing. Pending checks keep the pause |
+| `environment` | Another worker's run, **requested after `since`**, ends in `succeeded` or `no-work` and its session is verified |
+
+When you lift one, add the worker, the time and the evidence to `autoRecovered` in `dispatcher.json`,
+remove the pause, and report it to {{owner}}. Launch the worker at its next due time. Keep each entry
+for at least 24 hours.
+
+These wait for {{owner}} instead:
+
+- a worker paused again within 24 hours of its last `autoRecovered` entry;
+- a pause with no cause or any other cause, or a `ci` pause that lists no pull request;
+- a pause {{owner}} set.
 
 ## Modes
 
