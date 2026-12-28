@@ -85,7 +85,7 @@ dispatcher, create an automation with its own schedule instead.
    - The name must match the automation exactly.
    - The status file must be one that no other row uses.
    - Use the `main` lane, so it never runs beside another job that changes files.
-   - Its position decides its turn when several jobs are due.
+   - Its position matters only when another job became due at the same time. The higher row goes first.
 
 4. **Restart.** After the pull request merges, update the dispatcher's checkout and send the start prompt. Then
    delete the `TEMP` automation.
@@ -100,4 +100,4 @@ Create the automation before you restart. The dispatcher stops if a row has no m
 | The run ends without doing any work | The prompt names a different status file or state folder from the dispatcher's |
 | The job is reported as `abandoned` | The prompt is missing the handoff text, so the job never recorded a result |
 | The job runs twice | The automation's own schedule is still on in VS Code |
-| The job is always late | It waits behind Dev Cycles or rows above it. Move it up, or run Dev Cycles less often |
+| The job is always late | It waits for the running job and for jobs that were due before it. Run the longest or most frequent ones less often |

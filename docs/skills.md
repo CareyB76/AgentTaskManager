@@ -47,7 +47,7 @@ None of these merges a work pull request.
 
 | Skill | Say | What you get |
 | --- | --- | --- |
-| [triage-open-questions](../template/docs/skills/triage-open-questions.md) | "Triage the open questions added since commit `<id>`" | A recommendation and planning tasks for each new question. It needs the starting commit |
+| [triage-open-questions](../template/docs/skills/triage-open-questions.md) | "Triage the open questions", "Triage Q12" | A recommendation and planning tasks for each question that isn't marked triaged yet, up to three at a time. You still give the answer |
 | [worktree-hygiene](../template/docs/skills/worktree-hygiene.md) | "Check for old worktrees" | A list of worktrees that are safe to remove and claims that look abandoned. It removes only what you approve |
 
 ## Skills the others use

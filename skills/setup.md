@@ -104,7 +104,8 @@ Version 2.1 stops pull requests from conflicting on the task boards. On a new br
    in an empty folder outside the project, then
    `python <kit>/setup/new_project.py --answers <project>/scripts/setup.json --target <scratch>`.
 2. Copy these from the scratch repository, showing the difference first if the project changed them:
-   `docs/skills/update-task-boards.md`, `scripts/check.py`, `scripts/tasks/boards.py`,
+   `docs/skills/update-task-boards.md`, `docs/skills/triage-open-questions.md`, if it has the dispatcher
+   `docs/skills/automation-dispatcher.md`, `scripts/check.py`, `scripts/tasks/boards.py`,
    `scripts/tasks/publish_boards.py`, `tests/tooling/test_task_boards.py` and
    `tests/tooling/test_publish_boards.py`.
 3. Merge the board instructions into the project's `CLAUDE.md`, `docs/project.md`, `docs/tasks/README.md` (not its generated
