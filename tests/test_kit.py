@@ -107,6 +107,8 @@ def test_adding_a_part_gives_the_same_project_as_choosing_it(repo, tmp_path, par
     assert setup_project(repo, parts=only(*rest)).returncode == 0
     result = run("--add", part, "--target", repo)
     assert result.returncode == 0, result.stdout + result.stderr
+    # The next board update does this.
+    subprocess.run([sys.executable, "scripts/tasks/boards.py"], cwd=repo, check=True, capture_output=True)
     whole = new_repo(tmp_path / "whole")
     assert setup_project(whole, parts=only(*PARTS)).returncode == 0
     assert files(repo) == files(whole)
@@ -149,6 +151,16 @@ def test_wrong_part_requests_are_refused(repo):
     assert setup_project(repo).returncode == 0
     assert "already has it" in run("--add", "test_cycle", "--target", repo).stderr
     assert "use --add" in setup_project(repo, parts=only(*PARTS)).stderr
+
+
+def test_board_updates_use_a_pull_request_unless_the_answers_say_otherwise(repo, tmp_path):
+    def setting(answers):
+        return re.search(r"\| Board updates \| (.*) \|", new_project.planned(answers)["docs/project.md"])[1]
+
+    old = {key: value for key, value in ANSWERS.items() if key != "board_updates"}  # answers saved by 2.0
+    assert not new_project.problems(old) and setting(old) == "Pull request"
+    assert setting({**ANSWERS, "board_updates": "Direct commit"}) == "Direct commit"
+    assert any("board_updates" in p for p in new_project.problems({**ANSWERS, "board_updates": "direct"}))
 
 
 def test_every_placeholder_is_filled_in(repo):

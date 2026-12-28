@@ -42,6 +42,6 @@ or file a placeholder. In an unattended run, report the questions and stop.
 
 - On a branch from `{{base_branch}}`, copy [Task-Template.md](../tasks/Task-Template.md) into
   `docs/tasks/<team>/`. Note the duplicate check and the reasons for the priority.
-- Run `python scripts/tasks/boards.py`, then `python scripts/check.py`.
+- Run `python scripts/check.py`. Commit the task file, not the [boards](../tasks/README.md#boards).
 - Open a task-only pull request. Merge it only if [project settings](../project.md) allow it.
 - Report the task id, the pull request and any blockers.

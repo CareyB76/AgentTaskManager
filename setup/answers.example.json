@@ -6,6 +6,7 @@
   "owner": "Alex",
   "approver": "Alex",
   "claim_mode": "Claim-only pull request",
+  "board_updates": "Pull request",
   "agents_may_merge": "Claims, after checks pass",
   "stalled_hours": 24,
   "time_zone": "America/Los_Angeles",

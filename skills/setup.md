@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Use to set up Agent Task Manager 2.0 in a new or existing project - ask the setup questions, create the files with the setup script and check them.
+description: Use to set up Agent Task Manager 2.1 in a new or existing project - ask the setup questions, create the files with the setup script and check them.
 ---
 
 # Set up Agent Task Manager
@@ -32,7 +32,9 @@ Ask a few related questions at a time, each with a recommended answer from step 
 3. **People:** who answers open questions, and who approves and merges work?
 4. **Claims and merges:** claim by pull request, or by direct commit (fine for one person working
    alone)? What may agents merge after checks pass: nothing, claims, or claims and new tasks? With
-   "nothing", each Dev Cycle waits for a person to merge its claim.
+   "nothing", each Dev Cycle waits for a person to merge its claim. How do updates to the generated task
+   boards reach the base branch: `Pull request` (default) or `Direct commit`? A direct commit holds only
+   boards and needs a base branch that accepts pushes. Neither causes conflicts between tasks.
 5. **Checks:** which commands must pass before review?
 6. **Optional parts:** which of these does the project need? Recommend from step 1, and say that any of
    them can be added later.
@@ -93,6 +95,26 @@ python <kit>/setup/new_project.py --add dispatcher --target <project> --dry-run
 It creates the part's files and merges its lines into shared files such as `CLAUDE.md`, keeping the
 project's own edits. If the project changed the same lines, the script leaves that file alone, prints
 the change and exits with an error; make that change by hand. Then run `python scripts/check.py`.
+
+## Upgrade a 2.0 project
+
+Version 2.1 stops pull requests from conflicting on the task boards. On a new branch in the project:
+
+1. Set up a scratch repository from the project's own answers, so its values are filled in: run `git init`
+   in an empty folder outside the project, then
+   `python <kit>/setup/new_project.py --answers <project>/scripts/setup.json --target <scratch>`.
+2. Copy these from the scratch repository, showing the difference first if the project changed them:
+   `docs/skills/update-task-boards.md`, `scripts/check.py`, `scripts/tasks/boards.py`,
+   `scripts/tasks/publish_boards.py`, `tests/tooling/test_task_boards.py` and
+   `tests/tooling/test_publish_boards.py`.
+3. Merge the board instructions into the project's `CLAUDE.md`, `docs/project.md`, `docs/tasks/README.md` (not its generated
+   table) and, in `docs/skills/`, `create-task.md`, `dev-cycle.md`, `pick-up-task.md`,
+   `resolve-pr-conflicts.md`, `worktree-hygiene.md` and, if it has it, `automations.md`. Keep the project's own edits.
+4. Ask whether board updates may be committed directly. If so, set "Board updates" to `Direct commit` in
+   `docs/project.md` and add `"board_updates": "Direct commit"` to `scripts/setup.json`.
+5. Run `python scripts/check.py` and open a pull request.
+
+Pull requests that were already open may conflict on a board once more. Take the base's version.
 
 ## Upgrade a 1.0 project
 

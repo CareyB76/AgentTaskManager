@@ -68,8 +68,8 @@ depends on it becomes available.
 ## Claim before work
 
 1. Fetch `{{base_branch}}` and check that the task is still eligible.
-2. On a claim branch, set `status: claimed`, `owner`, `branch` and `claimed_at`, and regenerate
-   the boards. Change nothing else.
+2. On a claim branch, set `status: claimed`, `owner`, `branch` and `claimed_at`.
+   Change nothing else.
 3. Put the claim on the base branch the way [project settings](../project.md) say: a claim-only pull
    request, or a direct commit. If someone else claimed the task first, stop.
 4. Once the claim is on `{{base_branch}}`, create the named work branch from it. Submit the work as a
@@ -77,9 +77,14 @@ depends on it becomes available.
 
 ## Boards
 
-`python scripts/tasks/boards.py` rebuilds the boards from the headers. Run it and commit the
-result with every header change; `scripts/check.py` fails on a stale board. Never edit a board by
-hand. If boards conflict in a merge, take either side and run the script again.
+The boards are built from the headers: the table below, and each team's `README.md` and
+`done/README.md`. **Never commit a board with your work**, so parallel branches can't conflict on them;
+`scripts/check.py` fails if you do. After work merges, [Update the task
+boards](../skills/update-task-boards.md) marks its tasks done and rebuilds the boards. It uses
+one pull request, or commits the boards directly if [project settings](../project.md) allow it.
+
+The committed boards can be behind, and the headers are always right. For the current board, run
+`python scripts/tasks/boards.py --show <team>`, or leave out the team for the overview.
 
 For a dependency map, run
 `python scripts/tasks/dependency_graph.py --ref HEAD --output graph.html` and open the file. It

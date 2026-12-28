@@ -17,6 +17,7 @@ not its saved prompt. Times are {{time_zone}}. "May merge" can't exceed
 | {{project}} Dev Cycle | hourly at :30 | [dev-cycle](dev-cycle.md), one cycle | `dev-cycle.json` | 4 h | main | its claim, if settings allow |
 | {{project}} PR Feedback | every 4 hours at :45 | [address-pr-feedback](address-pr-feedback.md) | `pr-feedback.json` | 1 h | main | nothing |
 | {{project}} PR Conflicts | every 2 hours at :15 | [resolve-pr-conflicts](resolve-pr-conflicts.md) | `pr-conflicts.json` | 1 h | main | nothing |
+| {{project}} Task Boards | every 6 hours at :10 | [update-task-boards](update-task-boards.md) | `task-boards.json` | 1 h | main | nothing; commits boards directly if settings allow |
 | {{project}} Question Triage | daily 06:00 | [triage-open-questions](triage-open-questions.md) | `question-triage.json` | 1 h | main | nothing |
 {{#research_cycle}}
 | {{project}} Research Cycle | daily 03:00 | [research-cycle](research-cycle.md), one idea | `research-cycle.json` | 3 h | main | nothing |

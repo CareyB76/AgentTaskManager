@@ -8,8 +8,8 @@ repository by path; `python scripts/teams/teams.py owner PATH` names a path's te
 
 1. **Open questions first, every session:** [docs/Open-Questions.md](docs/Open-Questions.md)
    and your team's `open-questions.md`. Raise any that affect the work with {{owner}}.
-2. **Your team:** `docs/teams/<team>/README.md` and `status.md`, and the board
-   `docs/tasks/<team>/README.md`.
+2. **Your team:** `docs/teams/<team>/README.md` and `status.md`, and the current board from
+   `python scripts/tasks/boards.py --show <team>`.
 3. **Your task:** the task file and what its `context:` names.
    `python scripts/context/context.py show TASK-<id>` lists it all with sizes.
 4. **Other teams:** only the `interfaces.md` of teams named in the task's `interfaces:`.
@@ -37,6 +37,7 @@ Tasks are files in `docs/tasks/<team>/`; the format is in
 {{#research_cycle}}
 | "Run a Research Cycle" | [research-cycle](docs/skills/research-cycle.md) |
 {{/research_cycle}}
+| "Update the task boards" after work merges | [update-task-boards](docs/skills/update-task-boards.md) |
 | Picking up, claiming or closing a task | [pick-up-task](docs/skills/pick-up-task.md) |
 | Questions and decisions | [open-questions](docs/skills/open-questions.md), [triage](docs/skills/triage-open-questions.md) |
 | Branches, commits and pull requests | [branch-and-commit](docs/skills/branch-and-commit.md) |
@@ -60,9 +61,10 @@ Tasks are files in `docs/tasks/<team>/`; the format is in
 
 ## Git
 
-- Every change goes through a pull request, except claims if [settings](docs/project.md) allow a
-  direct commit. `{{base_branch}}` must always work. Never force-push `{{base_branch}}`.
+- Every change goes through a pull request, except claims and board updates if
+  [settings](docs/project.md) allow a direct commit. `{{base_branch}}` must always work. Never force-push `{{base_branch}}`.
 - Run `python scripts/check.py` before each pull request and paste the result into it.
+- Never commit the generated [task boards](docs/tasks/README.md#boards) with your work.
 - Commit messages: imperative, first line under 72 characters. Agents add their
   `Co-Authored-By:` trailer.
 - Never commit secrets, logs or build output.

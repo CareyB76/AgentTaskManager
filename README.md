@@ -1,4 +1,4 @@
-# Agent Task Manager 2.0
+# Agent Task Manager 2.1
 
 A Markdown task system for projects where people and agents work in parallel. Tasks are files,
 teams own paths, an owner claims a task before starting, and open decisions wait in one place.
@@ -38,6 +38,7 @@ A part you skip is left out of the project. You can [add it later](INSTALL.md#ad
 | --- | --- |
 | "Create a task to ..." | One task, checked for duplicates and missing decisions |
 | "Run a Dev Cycle", "Run a `<team>` Dev Cycle" | One task taken to a pull request ready for review |
+| "Update the task boards" | Merged tasks marked done and the boards rebuilt |
 | "Run a Test Cycle" (optional) | An untested pull request checked |
 | "Run a Research Cycle" (optional) | One idea judged: take now, next, park or reject |
 | "Prepare the bench test for TASK-n" (optional) | A test sheet for a person to follow |
@@ -52,9 +53,29 @@ A part you skip is left out of the project. You can [add it later](INSTALL.md#ad
 4. **Test** it, if you chose those parts: agents check the software, and people run any physical test.
 5. **Merge.** A person approves all work. You choose at setup whether agents may merge claims and new
    tasks.
+6. **Update the boards.** A separate step marks the merged tasks done and rebuilds the boards. Ask for
+   it, or schedule it.
 
 Questions only a person can answer go in the open questions files and hold back the tasks that need
 them.
+
+## How the task boards are updated
+
+The boards are the `README.md` files under `docs/tasks`, built from the task files. Claims and Dev Cycles
+never change them, so tasks finished in parallel don't conflict there. After you merge some work, say
+"Update the task boards", or [schedule it](template/docs/skills/update-task-boards.md#run-it-on-a-schedule).
+It isn't part of the Dev Cycle, because a cycle ends before its work merges.
+
+"Board updates" in your project's `docs/project.md` decides how the update reaches the base branch:
+
+| Setting | What happens |
+| --- | --- |
+| `Pull request` (default) | One pull request marks the merged tasks done and updates the boards |
+| `Direct commit` | The boards are committed straight to the base branch. Marking tasks done still takes a pull request, and the boards show it the next time the update runs |
+
+Setup asks which you want. To change it later, edit that line in `docs/project.md`, and `board_updates` in
+`scripts/setup.json` to match, and merge the change. If the base branch refuses a direct commit, the update
+uses a pull request instead.
 
 ## What setup creates
 
@@ -75,6 +96,18 @@ scripts/tasks, teams, context   task checker, boards, team lookup, reading lists
 tests/tooling/                  tests for those scripts
 ```
 
+## New in 2.1
+
+- **No more merge conflicts on the task boards.** Claims and work change only task files, and the check
+  fails if they change a board.
+- **"Update the task boards"** marks tasks done once their work has merged and rebuilds the boards. Ask
+  for it, or schedule it.
+- **Board updates by pull request or direct commit.** Pull request is the default. A project can let the boards,
+  and nothing else, be committed straight to the base branch.
+- **`boards.py --show <team>`** prints the current board without changing a file.
+
+To update a 2.0 project, see [upgrading](skills/setup.md#upgrade-a-20-project).
+
 ## New in 2.0
 
 - **Optional parts.** Setup asks which you want, and you can add one later.
@@ -84,8 +117,8 @@ tests/tooling/                  tests for those scripts
 - **Automation dispatcher** that runs scheduled workers in turn, with its own state folder and names
   per project.
 - **Teams** with charters, status pages, questions and interfaces.
-- **Task checker and boards.** Bad headers, misplaced tasks, unknown dependencies and stale boards
-  fail the check.
+- **Task checker and boards.** Bad headers, misplaced tasks and unknown dependencies fail the
+  check.
 - **Reading lists.** Each task names the files it needs, and a check keeps them small.
 - **Prerequisite filing** when a task turns out to need another team's work.
 
@@ -133,5 +166,5 @@ To release a version:
 3. Once the change is on `main`, publish that commit with the [GitHub CLI](https://cli.github.com):
 
    ```bash
-   gh release create v2.0 dist/AgentTaskManager-2.0.zip dist/AgentTaskManager-2.0.zip.sha256 --target main --title "Agent Task Manager 2.0" --generate-notes
+   gh release create v2.1 dist/AgentTaskManager-2.1.zip dist/AgentTaskManager-2.1.zip.sha256 --target main --title "Agent Task Manager 2.1" --generate-notes
    ```

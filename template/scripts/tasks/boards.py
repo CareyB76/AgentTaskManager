@@ -1,8 +1,13 @@
 """Check the task files and generate the boards from their headers.
 
-    python scripts/tasks/boards.py             # rewrite the boards; commit them with your task change
-    python scripts/tasks/boards.py --check     # fail on a bad header, a misplaced task or a stale board
-    python scripts/tasks/boards.py --validate  # headers and filing only; stale boards are fine
+    python scripts/tasks/boards.py --show [TEAM]           # print the current board; write nothing
+    python scripts/tasks/boards.py --validate [--base REF]  # check headers and filing; with a base branch,
+                                                            # also that only a board update changes a board
+    python scripts/tasks/boards.py --check                  # like --validate, and fail on a stale board
+    python scripts/tasks/boards.py                          # rewrite the boards
+
+Only a board update (docs/skills/update-task-boards.md, publish_boards.py) commits boards, so parallel branches can't
+conflict on them.
 
 Writes docs/tasks/<team>/README.md (active and deferred tasks), docs/tasks/<team>/done/README.md
 (finished tasks, one line each) and the generated index in docs/tasks/README.md.
@@ -13,6 +18,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -296,17 +302,86 @@ def write(files: dict[Path, str], paths: list[Path]) -> None:
             f.write(files[p])
 
 
+def index_block(text: str) -> str:
+    return text.partition(BEGIN)[2].partition(END)[0]
+
+
+def git(root: Path, *args: str) -> str | None:
+    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8")
+    return result.stdout.replace("\r\n", "\n") if result.returncode == 0 else None
+
+
+def only_finishes_tasks(root: Path, start: str) -> bool:
+    """Whether the changes since start are a board update: documents only, and no task changed but to finish it."""
+    changed = (git(root, "diff", "--name-only", "--no-renames", "-z", start) or "") + (
+        git(root, "ls-files", "--others", "--exclude-standard", "-z") or "")
+    for name in filter(None, changed.split("\0")):
+        path = root / name
+        if not name.startswith("docs/"):
+            return False
+        if not taskfile.NAME.match(path.name) or tasks_dir(root) not in path.parents:
+            continue
+        if not path.exists():
+            if not (path.parent / "done" / path.name).exists():
+                return False
+        elif not (folder_of(taskfile.read(path), root)[1] and taskfile.read(path).get("status") == "done"):
+            # Its reading list may name a file that moved to done/.
+            old, new = taskfile.parse_header(git(root, "show", f"{start}:{name}") or ""), taskfile.read(path).header
+            if {**old, "context": ""} != {**new, "context": ""}:
+                return False
+    return True
+
+
+def board_edits(root: Path, base: str, files: dict[Path, str]) -> list[str]:
+    """Boards this branch changed since it left base, unless it is a board update.
+
+    New boards are fine, for a new team or project.
+    """
+    # While the base is being merged in, its newer boards are already in the working tree.
+    starts = [found.strip() for head in ("HEAD", "MERGE_HEAD") if (found := git(root, "merge-base", base, head))]
+    if not starts:
+        return [f"can't compare the boards with {base}: no shared history here; fetch it first"]
+    edited = []
+    for path in files:
+        name = path.relative_to(root).as_posix()
+        olds, new = [git(root, "show", f"{start}:{name}") for start in starts], read_text(path)
+        if None in olds:
+            continue
+        if path == tasks_dir(root) / "README.md":  # people edit the rest of this one
+            olds, new = [index_block(old) for old in olds], index_block(new)
+        if new not in olds:
+            edited.append(name)
+    if not edited or (not stale_views(files) and only_finishes_tasks(root, starts[0])):
+        return []
+    return [f"{name}: boards change only in a board update (docs/skills/update-task-boards.md); "
+            f"undo with: git checkout {starts[-1][:12]} -- {name}" for name in edited]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="report problems and stale boards; write nothing")
     mode.add_argument("--validate", action="store_true",
                       help="report header and filing problems only; write nothing")
+    mode.add_argument("--show", nargs="?", const="", metavar="TEAM",
+                      help="print a team's board, or the overview, from the current headers; write nothing")
+    parser.add_argument("--base", metavar="REF", help="with --validate: fail if this branch changed a board and isn't a board update")
     parser.add_argument("--root", default=str(ROOT), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.base and not args.validate:
+        parser.error("--base needs --validate")
     root = Path(args.root).resolve()
     files, errors = expected(root)
+    if args.show is not None:
+        board = tasks_dir(root) / args.show / "README.md"
+        if board not in files:
+            print(f"no board for {args.show or 'the overview'}", file=sys.stderr)
+            return 1
+        print(files[board] if args.show else index_block(files[board]).strip())
+        return 0
     if args.validate:
+        if args.base:
+            errors += board_edits(root, args.base, files)
         for e in errors:
             print(e, file=sys.stderr)
         return 1 if errors else 0
