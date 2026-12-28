@@ -10,9 +10,10 @@ from pathlib import Path
 import pytest
 
 KIT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KIT / "setup"))
+sys.path[:0] = [str(KIT / "setup"), str(KIT / "tools")]
 
 import new_project  # noqa: E402
+import package  # noqa: E402
 
 ANSWERS = json.loads((KIT / "setup/answers.example.json").read_text(encoding="utf-8"))
 PARTS = list(new_project.PARTS)
@@ -181,3 +182,27 @@ def test_existing_files_are_kept(repo):
 def test_dry_run_writes_nothing(repo):
     assert setup_project(repo, "--dry-run").returncode == 0
     assert [path.name for path in repo.iterdir()] == [".git"]
+
+
+def test_links_in_the_kits_documents_work_in_the_package():
+    broken = []
+    for page in [KIT / "README.md", KIT / "INSTALL.md", *(KIT / "docs").glob("*.md")]:
+        for target in re.findall(r"\]\(([^)\s]+)\)", re.sub(r"(?ms)^ *```.*?^ *```", "", page.read_text(encoding="utf-8"))):
+            if "://" in target:
+                continue
+            path, _, heading = target.partition("#")
+            file = (page.parent / path).resolve() if path else page
+            if not file.exists() or file.relative_to(KIT).parts[0] not in package.CONTENTS:
+                broken.append((page.name, target))
+            elif heading:
+                titles = re.findall(r"(?m)^#+ (.+)$", file.read_text(encoding="utf-8"))
+                if heading not in {re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-") for title in titles}:
+                    broken.append((page.name, target))
+    assert not broken
+
+
+def test_the_guide_lists_every_skill():
+    guide = (KIT / "docs/skills.md").read_text(encoding="utf-8")
+    # automations.md is the dispatcher's list of jobs, not a skill to ask for.
+    skills = {path.stem for path in (KIT / "template/docs/skills").glob("*.md")} - {"automations"}
+    assert not [name for name in sorted(skills) if f"/{name}.md)" not in guide]

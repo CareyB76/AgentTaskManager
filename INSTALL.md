@@ -133,7 +133,8 @@ Ask your agent, in your project:
    agents may not merge claims, it stops after the claim. Merge the claim, then ask again.
 4. Merge the work, then "Update the task boards." The agent marks the task done and updates the boards. You can [schedule this](template/docs/skills/update-task-boards.md#run-it-on-a-schedule).
 
-[The README](README.md#what-you-can-ask-for-afterwards) lists what else you can ask for.
+[The README](README.md#what-you-can-ask-for-afterwards) lists what else you can ask for, and the
+[user guide](docs/README.md) explains how the parts work together.
 
 ## Optional parts
 
