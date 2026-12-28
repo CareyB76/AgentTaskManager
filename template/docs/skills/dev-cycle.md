@@ -29,7 +29,8 @@ Cycles" repeats this for N different tasks. A team or filter narrows the choice.
    {{owner}} merges claims or the merge is blocked, report the claim pull request and stop.
 2. Create the named branch from `{{base_branch}}`, or merge `{{base_branch}}` into the one you are resuming.
 3. Do the work with its tests and documentation. Follow [branch-and-commit](branch-and-commit.md).
-4. Set the task to `review`, regenerate the boards and run `python scripts/check.py`.
+4. Set the task to `review` and run `python scripts/check.py`. Don't commit
+   [boards](../tasks/README.md#boards); [a board update](update-task-boards.md) does that after the merge.
 5. Open the pull request from the template with the check result. Keep it a draft until you have
    verified the work. Say what you tested, any limits and what a person still needs to test.
 6. Start the next cycle from `{{base_branch}}`, not from an unmerged branch.
@@ -49,4 +50,5 @@ If the task needs work outside its `touches:`, file that work instead of widenin
 ## Report
 
 List the pull requests ready for review, the check results and blockers. A filed prerequisite
-leaves the cycle blocked, not finished.
+leaves the cycle blocked, not finished. Say that "Update the task boards"
+marks the tasks done once their pull requests are merged.

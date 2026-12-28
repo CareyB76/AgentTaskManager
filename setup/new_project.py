@@ -314,8 +314,8 @@ def add_parts(answers: dict, names: list[str], target: Path, dry_run: bool) -> i
     if by_hand:
         print(f"{len(by_hand)} files need this change made by hand:\n")
         print("\n".join(by_hand.values()))
-    boards = 0 if dry_run else update_boards(target)
-    return 1 if by_hand else boards
+    # The project's boards are left alone: the next board update rebuilds them.
+    return 1 if by_hand else 0
 
 
 def main(argv: list[str] | None = None) -> int:

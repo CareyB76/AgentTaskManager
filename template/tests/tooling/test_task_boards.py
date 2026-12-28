@@ -57,8 +57,7 @@ def make_repo(tmp_path, tasks):
 
 
 def test_repo_tasks_are_filed_correctly():
-    files, errors = boards.expected(ROOT)
-    assert not boards.stale_views(files), 'run python scripts/tasks/boards.py'
+    _, errors = boards.expected(ROOT)
     assert not errors, "\n".join(errors)
 
 
@@ -319,3 +318,119 @@ def test_a_kind_needs_its_optional_part(tmp_path, capsys, kind):
     (root / "docs/skills" / boards.taskfile.OPTIONAL_KINDS[kind]).unlink()
     assert boards.main(["--root", str(root), "--validate"]) == 1
     assert "needs an optional part" in capsys.readouterr().err
+
+
+def git(root, *args):
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.com",
+                    "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
+
+
+@pytest.fixture
+def branch(tmp_path):
+    """A work branch whose base has two tasks and current boards."""
+    root = make_repo(tmp_path, {f"alpha/TASK-{n}-t.md": {"n": n} for n in (1001, 1002)})
+    boards.main(["--root", str(root)])
+    git(root, "init", "-q")
+    git(root, "checkout", "-q", "-b", "base")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "base")
+    git(root, "checkout", "-q", "-b", "work")
+    return root
+
+
+def set_status(root, n, status):
+    path = root / f"docs/tasks/alpha/TASK-{n}-t.md"
+    path.write_text(path.read_text().replace("status: open", f"status: {status}"))
+
+
+def validate(root):
+    return boards.main(["--root", str(root), "--validate", "--base", "base"])
+
+
+def test_a_branch_may_change_tasks_but_not_boards(branch, capsys):
+    set_status(branch, 1001, "review")
+    assert validate(branch) == 0
+    index = branch / "docs/tasks/README.md"
+    index.write_text("Our own words.\n" + index.read_text())
+    assert validate(branch) == 0, "the hand-written part of the index is not a board"
+    boards.main(["--root", str(branch)])
+    git(branch, "add", "-A")
+    git(branch, "commit", "-qm", "work")
+    assert validate(branch) == 1
+    assert "docs/tasks/alpha/README.md: boards change only in a board update" in capsys.readouterr().err
+
+
+def finish(root, n):
+    set_status(root, n, "done")
+    (root / "docs/tasks/alpha/done").mkdir(exist_ok=True)
+    git(root, "mv", f"docs/tasks/alpha/TASK-{n}-t.md", f"docs/tasks/alpha/done/TASK-{n}-t.md")
+
+
+def test_tasks_finished_in_parallel_merge_and_one_update_catches_the_boards_up(branch):
+    for n in (1001, 1002):
+        git(branch, "checkout", "-q", "-b", f"task-{n}", "work")
+        set_status(branch, n, "review")
+        git(branch, "commit", "-qam", f"Work on {n}")
+    git(branch, "checkout", "-q", "base")
+    for n in (1001, 1002):
+        git(branch, "merge", "-q", "--no-ff", "--no-edit", f"task-{n}")  # fails on a conflict
+    git(branch, "checkout", "-q", "-B", "work")
+    for n in (1001, 1002):
+        path = branch / f"docs/tasks/alpha/TASK-{n}-t.md"
+        path.write_text(path.read_text().replace("status: review", "status: open"))
+        finish(branch, n)
+    boards.main(["--root", str(branch)])
+    assert validate(branch) == 0
+    git(branch, "add", "-A")
+    git(branch, "commit", "-qm", "Update the task boards")
+    assert validate(branch) == 0
+    assert boards.main(["--root", str(branch), "--check"]) == 0
+
+
+@pytest.mark.parametrize("extra", ["claim", "new task", "code"])
+def test_a_board_update_may_only_finish_tasks(branch, extra):
+    finish(branch, 1001)
+    if extra == "claim":
+        set_status(branch, 1002, "claimed")
+    elif extra == "new task":
+        (branch / "docs/tasks/alpha/TASK-1003-t.md").write_text(
+            HEADER.format(n=1003, team="alpha", status="open", priority="P2", deps=""))
+    else:
+        (branch / "code.py").write_text("")
+    boards.main(["--root", str(branch)])
+    assert validate(branch) == 1
+
+
+def test_a_board_update_must_match_the_headers(branch):
+    finish(branch, 1001)
+    boards.main(["--root", str(branch)])
+    assert validate(branch) == 0
+    board = branch / "docs/tasks/alpha/README.md"
+    board.write_text(board.read_text() + "by hand\n")
+    assert validate(branch) == 1
+
+
+def test_newer_boards_on_the_base_are_not_the_branchs_edits(branch):
+    set_status(branch, 1001, "review")
+    git(branch, "commit", "-qam", "work")
+    git(branch, "checkout", "-q", "base")
+    set_status(branch, 1002, "claimed")
+    boards.main(["--root", str(branch)])
+    git(branch, "commit", "-qam", "claim and boards")
+    git(branch, "checkout", "-q", "work")
+    assert validate(branch) == 0
+    git(branch, "merge", "-q", "--no-commit", "base")
+    assert validate(branch) == 0
+    git(branch, "commit", "-qm", "merge")
+    assert validate(branch) == 0
+
+
+def test_show_prints_the_current_board_and_writes_nothing(branch, capsys):
+    set_status(branch, 1001, "review")
+    before = (branch / "docs/tasks/alpha/README.md").read_text()
+    assert boards.main(["--root", str(branch), "--show", "alpha"]) == 0
+    assert "| review | Task 1001 |" in capsys.readouterr().out
+    assert boards.main(["--root", str(branch), "--show"]) == 0
+    assert "| Alpha |" in capsys.readouterr().out
+    assert boards.main(["--root", str(branch), "--show", "nobody"]) == 1
+    assert (branch / "docs/tasks/alpha/README.md").read_text() == before

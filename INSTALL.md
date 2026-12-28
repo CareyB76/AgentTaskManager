@@ -68,7 +68,7 @@ Keep it **outside** your project. The examples below use `C:\Tools\AgentTaskMana
 To check the download on Windows, compare this with the `.sha256` file from the same release:
 
 ```powershell
-Get-FileHash AgentTaskManager-2.0.zip
+Get-FileHash AgentTaskManager-2.1.zip
 ```
 
 ## 3. Set up your project
@@ -130,6 +130,8 @@ Ask your agent, in your project:
 2. Merge that pull request.
 3. "Run a Dev Cycle." The agent claims the task, does it and opens a pull request for your review. If
    agents may not merge claims, it stops after the claim. Merge the claim, then ask again.
+4. Merge the work, then "Update the task boards." The agent marks the task done and updates the boards in
+   one pull request. You can [schedule this](template/docs/skills/update-task-boards.md#run-it-on-a-schedule).
 
 [The README](README.md#what-you-can-ask-for-afterwards) lists what else you can ask for.
 
@@ -197,9 +199,11 @@ Run `python scripts/check.py` afterwards. There is no command to remove a part.
 | "not the root of a Git repository" | Point `--target` at the folder that contains `.git`, or run `git init` there |
 | "give one team the path" `*` | Add `"*"` to one team's `paths`, so every file has an owner |
 | Setup lists files as skipped | They already existed and weren't changed. Ask your agent to show what the kit's version would add |
-| "out of date; run python scripts/tasks/boards.py" | Run that command and commit the result. It follows any change to a task's header |
+| "boards change only in a board update" | Your branch changed a generated board. Run the `git checkout` command in the message, and commit only the task files |
+| The boards don't show a merged change | Ask your agent to "Update the task boards", and merge the pull request it opens |
 | "needs an optional part this project doesn't have" | [Add the part](#add-a-part-later), or change the task's `kind` |
 | "already set up with other parts" | Use `--add` instead of `--answers` |
 | "wasn't set up by this version of the kit" | `--add` needs the `scripts/setup.json` that setup creates. Without it, add the part by hand from `template/` |
 
-Moving from version 1.0? See [upgrading](skills/setup.md#upgrade-a-10-project).
+Moving from an earlier version? See upgrading [from 2.0](skills/setup.md#upgrade-a-20-project) or
+[from 1.0](skills/setup.md#upgrade-a-10-project).

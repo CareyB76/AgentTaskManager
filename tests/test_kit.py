@@ -107,6 +107,8 @@ def test_adding_a_part_gives_the_same_project_as_choosing_it(repo, tmp_path, par
     assert setup_project(repo, parts=only(*rest)).returncode == 0
     result = run("--add", part, "--target", repo)
     assert result.returncode == 0, result.stdout + result.stderr
+    # The next board update does this.
+    subprocess.run([sys.executable, "scripts/tasks/boards.py"], cwd=repo, check=True, capture_output=True)
     whole = new_repo(tmp_path / "whole")
     assert setup_project(whole, parts=only(*PARTS)).returncode == 0
     assert files(repo) == files(whole)
