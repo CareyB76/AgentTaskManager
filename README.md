@@ -19,6 +19,9 @@ overwrites a file, and it doesn't commit, push or turn on an automation.
 You need Git and Python 3.10 or later, with `pytest` and `pyyaml`. **[INSTALL.md](INSTALL.md)** covers
 installing them, each setup question, setup without an agent, and common problems.
 
+Once your project is set up, the **[user guide](docs/README.md)** explains the skills, the task boards, the
+dispatcher and how to add your own skills.
+
 ## Choose the parts you need
 
 Tasks, teams, open questions, the Dev Cycle and the checks are always included. Setup asks about the rest:
@@ -102,6 +105,7 @@ tests/tooling/                  tests for those scripts
   fails if they change a board.
 - **"Update the task boards"** marks tasks done once their work has merged and rebuilds the boards. Ask
   for it, or schedule it.
+- **A [user guide](docs/README.md)** to the skills, the task boards, the dispatcher and adding your own skills.
 - **Board updates by pull request or direct commit.** Pull request is the default. A project can let the boards,
   and nothing else, be committed straight to the base branch.
 - **`boards.py --show <team>`** prints the current board without changing a file.
@@ -138,6 +142,7 @@ To move a 1.0 project, see [upgrading](skills/setup.md#upgrade-a-10-project).
 | Path | Contents |
 | --- | --- |
 | [INSTALL.md](INSTALL.md) | Prerequisites, first setup, optional parts and common problems |
+| [docs/](docs/README.md) | The user guide |
 | [skills/setup.md](skills/setup.md) | The setup interview |
 | [setup/new_project.py](setup/new_project.py) | Creates the files from the answers, and adds optional parts |
 | [setup/answers.example.json](setup/answers.example.json) | Example answers |
