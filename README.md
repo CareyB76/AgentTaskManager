@@ -111,6 +111,9 @@ tests/tooling/                  tests for those scripts
 - **`boards.py --show <team>`** prints the current board without changing a file.
 - **Dispatcher pauses survive a restart.** It saves why each worker was paused, logs each automatic
   recovery, and lifts an environment pause only after a later run by another worker works.
+- **Dispatcher jobs take turns.** Long Dev Cycles no longer keep the other jobs waiting.
+- **Question Triage finds new questions itself.** It marks each one it has handled, so a scheduled run needs no
+  starting commit.
 
 To update a 2.0 project, see [upgrading](skills/setup.md#upgrade-a-20-project).
 

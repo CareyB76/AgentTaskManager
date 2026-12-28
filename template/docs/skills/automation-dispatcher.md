@@ -65,16 +65,17 @@ Write each update to a unique `.tmp` file beside the target, then replace the ta
 
 1. Recheck every [pause](#pauses-and-automatic-recovery). Then work out which workers are due, in the
    project time zone, from the saved due times. Skip paused workers and rows marked **not dispatched**.
-2. Choose one: the Dev Cycle first, then the others in registry order.
-{{#research_cycle}}
-   A due Research Cycle that has waited 6 hours goes next, once.
-{{/research_cycle}}
+2. Choose one for the main queue, so that no worker waits behind one Dev Cycle after another:
+   - If another worker was already due when the last Dev Cycle ended, with any result, that worker goes next.
+   - Otherwise the Dev Cycle goes first if it is due, then the other workers.
+
+   Among the other workers, the one that has been due longest goes first, then registry order.
 3. Write a fresh `dispatchId` with `status: requested`, launch the automation once, and save the
    session it returns as `expectedSessionResource`. If the launch result is unclear, don't retry;
    reconcile.
 4. Wait until the worker's file shows `succeeded`, `no-work`, `blocked` or `failed` for that dispatch
    **and** its session is idle. One without the other isn't finished.
-5. Save the result and due time, report it, and choose again. With nothing due, wait until the next
+5. Save the result and the next due time that is still ahead, report it, and choose again. With nothing due, wait until the next
    due time.
 
 Main-queue workers run one at a time.

@@ -24,8 +24,8 @@ Know its limits first:
 - It is written for Windows, because it uses PowerShell and keeps its state under `%LOCALAPPDATA%`.
 - Jobs run one at a time, except the Test Cycle, which runs beside them. A job that runs past its time limit
   holds the others until its session is idle.
-- A due Dev Cycle always goes first. If Dev Cycles take longer than the time between them, other jobs can wait
-  a long time. Run Dev Cycles less often if that happens.
+- A due job can wait for the Dev Cycle that is running, which may take up to 4 hours, and for other jobs that
+  were due before it.
 - Dispatchers in two projects on one computer don't know about each other.
 
 ## Set it up
@@ -40,10 +40,6 @@ Know its limits first:
    schedule disabled, and two temporary ones for the test.
 5. Run the test. It passes if each run has its own dispatch id, chat and final status, and the second starts
    only after the first is idle.
-
-**Question Triage needs one addition.** Its skill handles questions added since a starting commit, and neither the
-table nor the worker prompt gives one. Add a line to its saved prompt that says how to find it, for example "Start
-from the commit that the last triage pull request was based on".
 
 Name each automation exactly as the table does. The names start with your project's name because all projects
 on a computer share one list.
@@ -92,8 +88,8 @@ Each row in the table is one job:
 | Lane | `main` runs one at a time. `test` is only for the Test Cycle |
 | May merge | What it may merge. It can't allow more than `docs/project.md` does |
 
-After the Dev Cycle, jobs that are due together run in table order, so put more important ones higher. A
-Research Cycle that has waited 6 hours goes next, once.
+A due Dev Cycle goes first, but not again while a job that was already due when the last one ended is still
+waiting. Among the other jobs, the one that has been due longest goes first. Table order only settles a tie.
 
 **Not dispatched** in the Lane column means the dispatcher ignores the row, and the automation runs on its own
 schedule in VS Code.
