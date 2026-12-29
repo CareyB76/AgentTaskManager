@@ -25,7 +25,11 @@ concept document, read it and suggest teams from it.
 
 Ask a few related questions at a time, each with a recommended answer from step 1.
 
-1. **Project:** name, one-line purpose, repository and base branch.
+1. **Project:** name, one-line purpose, repository and base branch. Also a **short label**, such as `GS` for
+   Garden Sensors: up to 16 letters and digits, with single spaces or hyphens. It starts the name of every
+   automation, the dispatcher chat and the state folder, so it must differ from every other project's on the
+   computer. Suggest one. If you can list the VS Code automations, check that no name starts with it;
+   otherwise ask the person to look.
 2. **Teams:** which parts of the work need separate owners? Start with one to five. Each needs an id,
    a name, a mission, its paths, other names for it and an id range such as 1000-1999. Give one team
    the path `*` so every file has an owner.
@@ -110,10 +114,13 @@ Version 2.1 stops pull requests from conflicting on the task boards. On a new br
    `tests/tooling/test_publish_boards.py`.
 3. Merge the board instructions into the project's `CLAUDE.md`, `docs/project.md`, `docs/tasks/README.md` (not its generated
    table) and, in `docs/skills/`, `create-task.md`, `dev-cycle.md`, `pick-up-task.md`,
-   `resolve-pr-conflicts.md`, `worktree-hygiene.md` and, if it has it, `automations.md`. Keep the project's own edits.
+   `resolve-pr-conflicts.md`, `worktree-hygiene.md` and, if it has it, `automations.md`, which also gains the name
+   check. Keep the project's own edits.
 4. Ask whether board updates may be committed directly. If so, set "Board updates" to `Direct commit` in
    `docs/project.md` and add `"board_updates": "Direct commit"` to `scripts/setup.json`.
 5. Run `python scripts/check.py` and open a pull request.
+
+Don't add a `label` to `scripts/setup.json`. Without one, the project keeps the names its automations already have.
 
 Pull requests that were already open may conflict on a board once more. Take the base's version.
 

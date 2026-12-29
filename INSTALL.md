@@ -91,6 +91,7 @@ overwrites a file, and it doesn't commit or push.
 | Question | What it decides | If unsure |
 | --- | --- | --- |
 | Project, purpose, repository, base branch | Names and links in the documents | Base branch `main` |
+| Short label | The start of each automation's name, the dispatcher chat's title and the state folder, such as `GS Dev Cycle`. Up to 16 letters and digits, with single spaces or hyphens | Initials. It must differ from your other projects' labels |
 | Teams | Who owns which folders. Each team has its own tasks and a range of task ids | One team with the path `*`, ids 1000 to 1999 |
 | Who decides, who approves | Who answers open questions and merges work | You, for both |
 | How a task is claimed | A pull request that only claims the task, or a direct commit | Pull request. Direct commit is fine if you work alone |
@@ -173,7 +174,8 @@ winget install --id Microsoft.VisualStudioCode -e
    `chat.automations.enabled`. VS Code's
    [automations guide](https://code.visualstudio.com/docs/agents/run/automations) explains the form.
 3. In your project, open `docs/skills/automations.md` and follow **Set up the dispatcher**. It lists the
-   automations to create, their prompts and a test with two temporary ones.
+   automations to create, their prompts and a test with two temporary ones. The agent first checks that
+   none of the names is taken, and stops if one is.
 4. Start it only once that test passes.
 
 ### Add a part later
@@ -204,6 +206,7 @@ Run `python scripts/check.py` afterwards. There is no command to remove a part.
 | The boards don't show a merged change | Ask your agent to "Update the task boards", and merge the pull request it opens |
 | "needs an optional part this project doesn't have" | [Add the part](#add-a-part-later), or change the task's `kind` |
 | "already set up with other parts" | Use `--add` instead of `--answers` |
+| "label: this project is already set up with" | Use the label in the project's `scripts/setup.json`. If it has none, leave `label` out of your answers |
 | "wasn't set up by this version of the kit" | `--add` needs the `scripts/setup.json` that setup creates. Without it, add the part by hand from `template/` |
 
 Moving from an earlier version? See upgrading [from 2.0](skills/setup.md#upgrade-a-20-project) or

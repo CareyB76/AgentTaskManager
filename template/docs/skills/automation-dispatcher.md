@@ -1,6 +1,6 @@
 ---
 name: automation-dispatcher
-description: Use for "Start the {{project}} dispatcher" or to resume it - one local chat that launches the registered worker automations in turn.
+description: Use for "Start the {{label}} dispatcher" or to resume it - one local chat that launches the registered worker automations in turn.
 ---
 
 # Automation dispatcher
@@ -15,7 +15,7 @@ or pushes repository files, and workers keep their own limits.
 
 ## What it needs
 
-- A VS Code chat titled **{{project}} Dispatcher** with the local Agent Host tools
+- A VS Code chat titled **{{label}} Dispatcher** with the local Agent Host tools
   `listAutomations` and `runAutomation`. An automation run doesn't have them, so the controller must
   be a chat. Use a different title for each project on the computer.
 - PowerShell for the state files. On another system, use an equivalent folder outside the repository.
@@ -35,7 +35,7 @@ holds one dispatch:
 ```json
 {
   "dispatchId": "unique-guid",
-  "automation": "{{project}} Dev Cycle",
+  "automation": "{{label}} Dev Cycle",
   "status": "requested",
   "requestedAt": "2027-01-05T17:00:00Z",
   "expectedSessionResource": null,

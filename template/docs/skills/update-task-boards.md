@@ -50,7 +50,9 @@ again.
 ## Run it on a schedule
 
 Every 6 hours is enough for most projects, since agents read the current board with
-`python scripts/tasks/boards.py --show <team>`. Schedule it only when {{owner}} asks, with this prompt:
+`python scripts/tasks/boards.py --show <team>`. Schedule it only when {{owner}} asks. Name it
+`{{label}} Task Boards`. First list what is already scheduled, for every project, or ask {{owner}} to. If that name
+is taken, stop and report it; don't create, rename or replace anything. Use this prompt:
 
 ```text
 Run the update-task-boards skill in docs/skills/update-task-boards.md for {{repository}}. Follow "Board updates" in docs/project.md. Never merge a pull request.

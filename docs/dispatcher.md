@@ -41,15 +41,27 @@ Know its limits first:
 5. Run the test. It passes if each run has its own dispatch id, chat and final status, and the second starts
    only after the first is idle.
 
-Name each automation exactly as the table does. The names start with your project's name because all projects
-on a computer share one list.
+Name each automation exactly as the table does.
+
+### Names and labels
+
+All projects on a computer share one list of automations, so each name starts with your project's **label**, such
+as `GS Dev Cycle`. You choose the label at setup. It also names the dispatcher chat, the `TEMP` test automations
+and the state folder. It is in `docs/project.md`. Give every project a different one.
+
+Before creating an automation, the agent looks for its name in the VS Code list. If it is taken, the agent stops,
+creates nothing and tells you which one. It never renames or replaces the existing automation. If you create
+automations yourself, make the same check: don't count on VS Code to refuse a second one with the same name.
+
+**A project set up without a label keeps its full name** in all of these places. Don't add a label once its
+automations exist, because they and the saved state would no longer match.
 
 "Agents may merge" in `docs/project.md` should include claims. Otherwise each scheduled Dev Cycle opens a claim
 and stops until you merge it.
 
 ## Start, check and stop it
 
-**Start or resume:** open a VS Code chat titled `<project> Dispatcher` and send the start prompt from
+**Start or resume:** open a VS Code chat titled `<label> Dispatcher` and send the start prompt from
 `automations.md`. That message approves launching every listed job until you stop it. It doesn't approve
 merging or anything else.
 

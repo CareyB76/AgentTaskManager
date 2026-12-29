@@ -58,7 +58,8 @@ change. The setting is read from the base branch, so it has no effect before the
 Every 6 hours is enough for most projects.
 
 - **Without the dispatcher:** create one automation in your agent's scheduler with the prompt in
-  [update-task-boards](../template/docs/skills/update-task-boards.md#run-it-on-a-schedule).
+  [update-task-boards](../template/docs/skills/update-task-boards.md#run-it-on-a-schedule). Name it
+  `<label> Task Boards`, after checking that the name isn't taken.
 - **With the dispatcher:** the Task Boards row in `automations.md` already covers it. See
   [Dispatcher](dispatcher.md).
 

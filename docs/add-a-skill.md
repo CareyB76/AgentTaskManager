@@ -63,8 +63,9 @@ example from the date of its last pull request.
 You need a working [dispatcher](dispatcher.md) and a skill that has run once by hand. If you don't use the
 dispatcher, create an automation with its own schedule instead.
 
-1. **Test it.** Stop the dispatcher. In VS Code, create an automation named
-   `TEMP <project> Dependency Updates` with no schedule. Copy the worker prompt from
+1. **Test it.** Stop the dispatcher. Check that VS Code has no automation with either name used below; `<label>` is
+   the one in `docs/project.md`. In VS Code, create an automation named
+   `TEMP <label> Dependency Updates` with no schedule. Copy the worker prompt from
    `docs/skills/automations.md`, fill in the skill and status file, and make two changes for the test: use the
    `dispatcher-smoke-test` folder instead of `automation-status`, and "test mode" instead of "managed mode".
    Then send the test prompt from the same file with only this automation's name in place of the two there.
@@ -72,14 +73,14 @@ dispatcher, create an automation with its own schedule instead.
    The test does the skill's real work, so expect a real pull request. It passes if the job records a final
    status and the dispatcher reports it.
 
-2. **Create the real automation.** Name it `<project> Dependency Updates`, use the same settings as your other
+2. **Create the real automation.** Name it `<label> Dependency Updates`, use the same settings as your other
    workers, and keep its schedule **disabled**. Copy the worker prompt again, this time without the test
    changes.
 
 3. **Add the row** to the table in `docs/skills/automations.md`, in a pull request:
 
    ```markdown
-   | <project> Dependency Updates | daily 02:00 | [update-dependencies](update-dependencies.md) | `dependency-updates.json` | 1 h | main | nothing |
+   | <label> Dependency Updates | daily 02:00 | [update-dependencies](update-dependencies.md) | `dependency-updates.json` | 1 h | main | nothing |
    ```
 
    - The name must match the automation exactly.
