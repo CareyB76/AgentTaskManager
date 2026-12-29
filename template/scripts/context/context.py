@@ -169,7 +169,7 @@ def list_field(task: taskfile.Task, key: str) -> list[str]:
 
 
 def load_tasks(root: Path) -> list[taskfile.Task]:
-    return [taskfile.read(p) for p in sorted((root / "docs/tasks").rglob("TASK-*.md"))]
+    return boards.load_tasks(root)
 
 
 def tier1_files(team: str, root: Path) -> list[Path]:

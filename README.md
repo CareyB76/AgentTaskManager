@@ -113,9 +113,10 @@ tests/tooling/                  tests for those scripts
   recovery, and lifts an environment pause only after a later run by another worker works.
 - **Dispatcher jobs take turns.** Long Dev Cycles no longer keep the other jobs waiting.
 - **Short project labels.** Setup asks for one, such as `GS`, and uses it to name the automations, the dispatcher
-  chat and the state folder. Projects set up earlier keep their names.
+  chat and the state folder. Projects that already have automations keep their names.
 - **A name check before creating an automation.** The agent looks for the name in VS Code's list, and stops if it
   is taken.
+- **The checks work on Windows.** They no longer mistake `Task-Template.md` for a task there.
 - **Question Triage finds new questions itself.** It marks each one it has handled, so a scheduled run needs no
   starting commit.
 

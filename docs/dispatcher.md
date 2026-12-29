@@ -54,7 +54,8 @@ creates nothing and tells you which one. It never renames or replaces the existi
 automations yourself, make the same check: don't count on VS Code to refuse a second one with the same name.
 
 **A project set up without a label keeps its full name** in all of these places. Don't add a label once its
-automations exist, because they and the saved state would no longer match.
+automations exist, because they and the saved state would no longer match. If none exist yet, it can take a label
+when you [upgrade it](../skills/setup.md#upgrade-a-20-project).
 
 "Agents may merge" in `docs/project.md` should include claims. Otherwise each scheduled Dev Cycle opens a claim
 and stops until you merge it.
