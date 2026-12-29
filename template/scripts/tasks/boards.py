@@ -41,7 +41,8 @@ def tasks_dir(root: Path) -> Path:
 
 
 def load_tasks(root: Path) -> list[Task]:
-    return [taskfile.read(p) for p in sorted(tasks_dir(root).rglob("TASK-*.md"))]
+    # Windows ignores case in the pattern, which would let Task-Template.md in.
+    return [taskfile.read(p) for p in sorted(tasks_dir(root).rglob("TASK-*.md")) if p.name.startswith("TASK-")]
 
 
 def folder_of(task: Task, root: Path) -> tuple[str, bool]:

@@ -1,5 +1,6 @@
 {
   "project": "Garden Sensors",
+  "label": "GS",
   "purpose": "Soil sensors that report to a small web dashboard",
   "repository": "example/garden-sensors",
   "base_branch": "main",

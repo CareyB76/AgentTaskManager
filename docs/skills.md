@@ -30,7 +30,7 @@ You have these only if you chose the part at setup. You can [add one later](../I
 | [test-cycle](../template/docs/skills/test-cycle.md) | "Run a Test Cycle", "Run 3 Test Cycles" | A comment on an untested pull request with the check result. It never fixes anything |
 | [research-cycle](../template/docs/skills/research-cycle.md) | "Run a Research Cycle" | A one-page verdict on one idea: take now, next, park or reject. Nothing is built until you answer |
 | [bench-test](../template/docs/skills/bench-test.md) | "Prepare the bench test for TASK-n", "Record the results for TASK-n: ..." | A test sheet for a person to follow, then their results recorded against the limits |
-| [automation-dispatcher](../template/docs/skills/automation-dispatcher.md) | "Start the `<project>` dispatcher" | Scheduled skills run in turn. See [Dispatcher](dispatcher.md) |
+| [automation-dispatcher](../template/docs/skills/automation-dispatcher.md) | "Start the `<label>` dispatcher" | Scheduled skills run in turn. See [Dispatcher](dispatcher.md) |
 
 ## Pull request upkeep
 

@@ -164,6 +164,43 @@ def test_board_updates_use_a_pull_request_unless_the_answers_say_otherwise(repo,
     assert any("board_updates" in p for p in new_project.problems({**ANSWERS, "board_updates": "direct"}))
 
 
+def test_the_label_names_everything_the_dispatcher_uses():
+    whole = {**ANSWERS, "parts": only(*PARTS)}
+    made = new_project.planned(whole)
+    registry = made["docs/skills/automations.md"]
+    names = re.findall(r"(?m)^\| (.+?) \|.*\]\(", registry)
+    assert len(names) == 10 and all(name.startswith("GS ") for name in names)
+    dispatcher = made["docs/skills/automation-dispatcher.md"]
+    for text in ("TEMP GS Fast", "TEMP GS Slow", '"GS Dispatcher"', "Start the GS dispatcher"):
+        assert text in registry
+    assert "**GS Dispatcher**" in dispatcher and "Start the GS dispatcher" in made["CLAUDE.md"]
+    assert set(re.findall(r"%LOCALAPPDATA%\\([^\\]+)", registry + dispatcher)) == {"gs"}
+    # The full name is left only where it means the workspace.
+    assert re.findall(r".*Garden Sensors.*", registry + dispatcher) == [
+        line for line in registry.splitlines() if line.strip().startswith("`Garden Sensors`, worktree")]
+
+
+def test_a_project_without_a_label_keeps_its_names(repo):
+    old = {key: value for key, value in ANSWERS.items() if key != "label"}
+    assert not new_project.problems(old)
+    registry = new_project.planned({**old, "parts": only(*PARTS)})["docs/skills/automations.md"]
+    assert "| Garden Sensors Dev Cycle |" in registry and "TEMP Garden Sensors Fast" in registry
+    assert "%LOCALAPPDATA%\\garden-sensors\\automation-status" in registry
+    # Running setup again can't mix two sets of names.
+    answers = repo.parent / "old.json"
+    answers.write_text(json.dumps(old), encoding="utf-8")
+    assert run("--answers", answers, "--target", repo).returncode == 0
+    assert "set up with no label" in setup_project(repo, parts=ANSWERS["parts"]).stderr
+    assert run("--answers", answers, "--target", repo).returncode == 0
+
+
+@pytest.mark.parametrize("label, valid", [
+    ("GS", True), ("Garden-2 S", True), ("x" * 16, True), ("x" * 17, False), ("", False), (None, False),
+    ("G/S", False), ("..", False), (" GS", False), ("GS\n", False), ("G  S", False), ("Gärten", False)])
+def test_a_label_is_short_and_safe_for_a_folder(label, valid):
+    assert any(p.startswith("label") for p in new_project.problems({**ANSWERS, "label": label})) != valid
+
+
 def test_every_placeholder_is_filled_in(repo):
     assert setup_project(repo).returncode == 0
     left = {(path, name) for path, text in files(repo).items() for name in re.findall(r"\{\{(\w+)\}\}", text)}

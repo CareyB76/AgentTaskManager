@@ -6,6 +6,7 @@ answers given at setup, which the kit uses to add an optional part; update it wh
 | Setting | Value |
 | --- | --- |
 | Project | {{project}}: {{purpose}} |
+| Label | {{label}}. Starts the name of anything scheduled for this project |
 | Repository | {{repository}}, base branch `{{base_branch}}` |
 | Decision owner | {{owner}} |
 | Approves and merges work | {{approver}} |

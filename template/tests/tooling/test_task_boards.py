@@ -1,4 +1,5 @@
 """Checks for the generated task boards."""
+import fnmatch
 import importlib.util
 import subprocess
 import sys
@@ -59,6 +60,15 @@ def make_repo(tmp_path, tasks):
 def test_repo_tasks_are_filed_correctly():
     _, errors = boards.expected(ROOT)
     assert not errors, "\n".join(errors)
+
+
+def test_template_is_not_loaded_as_a_task(tmp_path, monkeypatch):
+    root = make_repo(tmp_path, {"alpha/TASK-1001-a.md": {"n": 1001}})
+    (root / "docs/tasks/Task-Template.md").write_text("id: TASK-<number>\n")
+    # Match as Windows does, on any system.
+    monkeypatch.setattr(Path, "rglob", lambda folder, pattern: [
+        p for p in folder.glob("**/*") if fnmatch.fnmatchcase(p.name.lower(), pattern.lower())])
+    assert [task.id for task in boards.load_tasks(root)] == ["TASK-1001"]
 
 
 def test_validate_ignores_stale_views_but_fails_bad_headers(tmp_path):

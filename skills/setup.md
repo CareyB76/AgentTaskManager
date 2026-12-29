@@ -25,7 +25,11 @@ concept document, read it and suggest teams from it.
 
 Ask a few related questions at a time, each with a recommended answer from step 1.
 
-1. **Project:** name, one-line purpose, repository and base branch.
+1. **Project:** name, one-line purpose, repository and base branch. Also a **short label**, such as `GS` for
+   Garden Sensors: up to 16 letters and digits, with single spaces or hyphens. It starts the name of every
+   automation, the dispatcher chat and the state folder, so it must differ from every other project's on the
+   computer. Suggest one. If you can list the VS Code automations, check that no name starts with it;
+   otherwise ask the person to look.
 2. **Teams:** which parts of the work need separate owners? Start with one to five. Each needs an id,
    a name, a mission, its paths, other names for it and an id range such as 1000-1999. Give one team
    the path `*` so every file has an owner.
@@ -100,20 +104,33 @@ the change and exits with an error; make that change by hand. Then run `python s
 
 Version 2.1 stops pull requests from conflicting on the task boards. On a new branch in the project:
 
-1. Set up a scratch repository from the project's own answers, so its values are filled in: run `git init`
+1. If the project has no `scripts/setup.json`, it was set up before the kit saved its answers. Write that file in
+   the shape of [answers.example.json](../setup/answers.example.json), and ask the person to confirm it:
+   - teams from `docs/teams/teams.yml`, checks from `scripts/checks.json`, conventions from `CLAUDE.md` and the
+     rest from `docs/project.md`. Leave out `label` and `board_updates` for now;
+   - `test_cycle`, `research_cycle` and `dispatcher` are true if `docs/skills/` has `test-cycle.md`,
+     `research-cycle.md` and `automation-dispatcher.md`. `bench_tests` is true if `tests/bench/` exists.
+2. Settle the label. If `docs/skills/automations.md` lists automations that have been created, or VS Code has any
+   for this project, **don't add one**: the project keeps its full name. If there are none, ask for a
+   [short label](#2-ask) and add `"label"` to `scripts/setup.json`. If you can't tell, ask the person.
+3. Set up a scratch repository from the project's own answers, so its values are filled in: run `git init`
    in an empty folder outside the project, then
    `python <kit>/setup/new_project.py --answers <project>/scripts/setup.json --target <scratch>`.
-2. Copy these from the scratch repository, showing the difference first if the project changed them:
+4. Copy these from the scratch repository, showing the difference first if the project changed them:
    `docs/skills/update-task-boards.md`, `docs/skills/triage-open-questions.md`, if it has the dispatcher
    `docs/skills/automation-dispatcher.md`, `scripts/check.py`, `scripts/tasks/boards.py`,
-   `scripts/tasks/publish_boards.py`, `tests/tooling/test_task_boards.py` and
-   `tests/tooling/test_publish_boards.py`.
-3. Merge the board instructions into the project's `CLAUDE.md`, `docs/project.md`, `docs/tasks/README.md` (not its generated
+   `scripts/tasks/taskfile.py`, `scripts/tasks/publish_boards.py`, `scripts/context/context.py`,
+   `tests/tooling/test_task_boards.py` and `tests/tooling/test_publish_boards.py`.
+   If you wrote `scripts/setup.json` in step 1, other files may be out of date too. Compare the rest of
+   `docs/skills/`, `scripts/`, `tests/tooling/` and `tests/bench/README.md`, add what is missing, and show the other differences
+   before taking them. Leave out `scripts/setup.json` and `scripts/checks.json`.
+5. Merge the board instructions into the project's `CLAUDE.md`, `docs/project.md`, `docs/tasks/README.md` (not its generated
    table) and, in `docs/skills/`, `create-task.md`, `dev-cycle.md`, `pick-up-task.md`,
-   `resolve-pr-conflicts.md`, `worktree-hygiene.md` and, if it has it, `automations.md`. Keep the project's own edits.
-4. Ask whether board updates may be committed directly. If so, set "Board updates" to `Direct commit` in
+   `resolve-pr-conflicts.md`, `worktree-hygiene.md` and, if it has it, `automations.md`, which also gains the name
+   check and, with a new label, the new names and state folder. Keep the project's own edits.
+6. Ask whether board updates may be committed directly. If so, set "Board updates" to `Direct commit` in
    `docs/project.md` and add `"board_updates": "Direct commit"` to `scripts/setup.json`.
-5. Run `python scripts/check.py` and open a pull request.
+7. Run `python scripts/check.py` and open a pull request.
 
 Pull requests that were already open may conflict on a board once more. Take the base's version.
 

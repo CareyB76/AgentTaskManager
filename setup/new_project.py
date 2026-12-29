@@ -38,6 +38,8 @@ PARTS = {
 }
 PART_OF = {path: part for part, (_, _, paths) in PARTS.items() for path in paths}
 TEAM_ID = re.compile(r"[a-z][a-z0-9-]*")
+# Short enough to scan in a list, and plain enough to name a folder.
+LABEL = re.compile(r"(?=.{1,16}\Z)[A-Za-z0-9]+(?:[ -][A-Za-z0-9]+)*")
 
 
 def problems(answers: dict) -> list[str]:
@@ -49,6 +51,9 @@ def problems(answers: dict) -> list[str]:
             found.append("checks: each one needs a name and a command")
     if answers.get("board_updates", BOARD_UPDATES[0]) not in BOARD_UPDATES:
         found.append(f"board_updates: must be {' or '.join(map(repr, BOARD_UPDATES))}")
+    # Optional, because projects set up before labels existed use their full name.
+    if "label" in answers and not (isinstance(answers["label"], str) and LABEL.fullmatch(answers["label"])):
+        found.append("label: must be 1 to 16 letters and digits, with single spaces or hyphens between them")
     chosen = answers.get("parts", {})
     if not isinstance(chosen, dict) or not all(isinstance(on, bool) for on in chosen.values()):
         found.append("parts: each one must be true or false")
@@ -213,7 +218,8 @@ def planned(answers: dict) -> dict[str, str]:
     values = {key: str(answers[key]).strip() for key in TEXT}
     values["purpose"] = values["purpose"].rstrip(".")
     values["stalled_hours"] = str(answers.get("stalled_hours", 24))
-    values["slug"] = re.sub(r"[^a-z0-9]+", "-", values["project"].lower()).strip("-") or "project"
+    values["label"] = answers.get("label", values["project"])
+    values["slug"] = re.sub(r"[^a-z0-9]+", "-", values["label"].lower()).strip("-") or "project"
     values["board_updates"] = answers.get("board_updates", BOARD_UPDATES[0])
     repository = values["repository"]
     values["repository_url"] = repository if "://" in repository else f"https://github.com/{repository}"
@@ -344,8 +350,11 @@ def main(argv: list[str] | None = None) -> int:
     if not errors and args.add:
         errors = [f"{part}: this project already has it" for part in args.add if parts(answers)[part]]
     elif not errors and saved.is_file():
-        if parts(json.loads(saved.read_text(encoding="utf-8"))) != parts(answers):
+        earlier = json.loads(saved.read_text(encoding="utf-8"))
+        if parts(earlier) != parts(answers):
             errors = ["parts: this project is already set up with other parts; use --add to add one"]
+        if earlier.get("label") != answers.get("label"):
+            errors.append(f"label: this project is already set up with {earlier.get('label') or 'no label'}; keep that")
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1

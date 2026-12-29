@@ -43,7 +43,7 @@ Tasks are files in `docs/tasks/<team>/`; the format is in
 | Branches, commits and pull requests | [branch-and-commit](docs/skills/branch-and-commit.md) |
 | Pull request upkeep | [feedback](docs/skills/address-pr-feedback.md), [conflicts](docs/skills/resolve-pr-conflicts.md), [merged reviews](docs/skills/review-merged-prs.md), [summary](docs/skills/pr-executive-summary.md), [worktrees](docs/skills/worktree-hygiene.md) |
 {{#dispatcher}}
-| "Start the {{project}} dispatcher" | [automation-dispatcher](docs/skills/automation-dispatcher.md) |
+| "Start the {{label}} dispatcher" | [automation-dispatcher](docs/skills/automation-dispatcher.md) |
 {{/dispatcher}}
 
 - **Claim before work.** The claim is on `{{base_branch}}` before the work starts.
